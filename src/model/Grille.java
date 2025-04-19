@@ -63,6 +63,8 @@ public class Grille {
             }
         }
 
+        
+
         for (int i = 0; i < 3 && !tuilesDisponibles.isEmpty(); i++) {
             int index = random.nextInt(tuilesDisponibles.size());
             tuilesDisponibles.get(index).inonder();
