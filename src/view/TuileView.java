@@ -93,8 +93,8 @@ public class TuileView extends JLayeredPane {
         // Player Panel (above content)
         playerPanel = new JPanel();
         playerPanel.setOpaque(false);
-        playerPanel.setLayout(new FlowLayout(FlowLayout.CENTER, 5, 0));
-        playerPanel.setBounds(16, 9, 64, 72);
+        playerPanel.setLayout(new GridLayout(1, 0, 5, 0));
+        playerPanel.setBounds(0, 0, size, size);
         add(playerPanel, Integer.valueOf(2)); // Player panel layer
 
         // Invisible button (highest layer, click capture only)
