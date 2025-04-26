@@ -203,7 +203,7 @@ public class TuileView extends JLayeredPane {
     /**
      * Remove an action listener from this tile view
      */
-    public void removeActionListener(ActionListener listener) {
-        actionListeners.remove(listener);
+    public void removeActionListener() {
+        actionListeners.clear();
     }
 }
