@@ -1,11 +1,16 @@
 package view;
 
+import model.Tuile;
 import java.awt.*;
+import java.awt.event.ActionListener;
 import javax.swing.*;
 
 public class GameView extends JFrame {
+    // Static constant for tile size - changed from 128 to 96
+    public static final int TILE_SIZE = 96;
+
+    private GridTuileView gridTuileView;
     private JPanel gridPanel;
-    private JButton[][] buttons;
     private JButton finDeTourButton;
     private JButton assecherButton;
     private JLabel joueurLabel;
@@ -19,7 +24,12 @@ public class GameView extends JFrame {
     public GameView(int taille) {
         this.taille = taille;
         setTitle("L'Île Interdite");
-        setSize(600, 800);
+
+        // Set fixed size based on tile size
+        int width = taille * TILE_SIZE;
+        int height = width + 300; // Additional height for controls
+        setSize(width, height);
+        setResizable(false); // Disable resizing
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLayout(new BorderLayout());
 
@@ -27,20 +37,15 @@ public class GameView extends JFrame {
         Font largeEmojiFont = new Font("Dialog", Font.PLAIN, 20);
         Font regularFont = new Font("Dialog", Font.PLAIN, 14);
 
-        // Setup grid panel
-        gridPanel = new JPanel(new GridLayout(taille, taille));
-        buttons = new JButton[taille][taille];
-        for (int i = 0; i < taille; i++) {
-            for (int j = 0; j < taille; j++) {
-                buttons[i][j] = new JButton();
-                buttons[i][j].setOpaque(true);
-                buttons[i][j].setContentAreaFilled(true);
-                buttons[i][j].setBorderPainted(true);
-                buttons[i][j].setBorder(BorderFactory.createLineBorder(Color.LIGHT_GRAY));
-                buttons[i][j].setFont(largeEmojiFont);
-                gridPanel.add(buttons[i][j]);
-            }
-        }
+        // Setup grid tuile view with fixed dimensions
+        gridTuileView = new GridTuileView(taille, 0);
+
+        // Wrap GridTuileView in a panel with fixed dimensions
+        gridPanel = new JPanel();
+        gridPanel.add(gridTuileView, BorderLayout.CENTER);
+        gridPanel.setSize(width, width);
+
+        // No scroll pane
         add(gridPanel, BorderLayout.CENTER);
 
         // Create main info panel with padding
@@ -56,50 +61,45 @@ public class GameView extends JFrame {
         statusPanel.add(joueurLabel, BorderLayout.WEST);
         statusPanel.add(actionsLabel, BorderLayout.EAST);
 
-        // Center panel for player inventories
+        // Center panel for player inventories and info
         JPanel centerPanel = new JPanel(new BorderLayout(0, 10));
-        
+
         // Welcome message at top of center panel
         infoLabel = new JLabel("Bienvenue sur L'Île Interdite !", SwingConstants.CENTER);
         infoLabel.setFont(regularFont);
         infoLabel.setBorder(BorderFactory.createEmptyBorder(0, 0, 10, 0));
-        
-        // Player inventories panel
+
+        // Player inventories panel (simplified)
         JPanel inventoryPanel = new JPanel(new GridLayout(1, 2, 50, 0));
         inventoryPanel.setBorder(BorderFactory.createEmptyBorder(5, 0, 5, 0));
-        
-        // Player 1 inventory (left)
+
         player1InventoryLabel = new JLabel("🚶 Clés: ", SwingConstants.LEFT);
         player1InventoryLabel.setFont(regularFont);
-        
-        // Player 2 inventory (right)
+
         player2InventoryLabel = new JLabel("🧍 Clés: ", SwingConstants.RIGHT);
         player2InventoryLabel.setFont(regularFont);
-        
+
         inventoryPanel.add(player1InventoryLabel);
         inventoryPanel.add(player2InventoryLabel);
 
-        // Add components to center panel
         centerPanel.add(infoLabel, BorderLayout.NORTH);
         centerPanel.add(inventoryPanel, BorderLayout.CENTER);
 
-        // Bottom panel for artifacts and buttons
+        // Bottom panel (simplified)
         JPanel bottomPanel = new JPanel(new BorderLayout(0, 10));
-        
-        // Artifacts panel
+
         sharedArtefactsLabel = new JLabel("Artefacts: ", SwingConstants.CENTER);
         sharedArtefactsLabel.setFont(regularFont);
         sharedArtefactsLabel.setBorder(BorderFactory.createEmptyBorder(0, 0, 10, 0));
 
         // Button panel
-        JPanel buttonPanel = new JPanel(new GridLayout(2, 1, 0, 5));
-        buttonPanel.setPreferredSize(new Dimension(200, 70));
-        
+        JPanel buttonPanel = new JPanel(new GridLayout(1, 2, 20, 0));
+
         finDeTourButton = new JButton("Fin de Tour");
         assecherButton = new JButton("Assécher");
         finDeTourButton.setFont(regularFont);
         assecherButton.setFont(regularFont);
-        
+
         buttonPanel.add(finDeTourButton);
         buttonPanel.add(assecherButton);
 
@@ -118,10 +118,57 @@ public class GameView extends JFrame {
         add(mainInfoPanel, BorderLayout.SOUTH);
     }
 
-    public JButton getButton(int x, int y) {
-        return buttons[x][y];
+    /**
+     * Initialize the grid with tuiles
+     * @param tuiles The 2D array of tuiles from the model
+     */
+    public void initializeGrid(Tuile[][] tuiles) {
+        gridTuileView.initializeGrid(tuiles);
     }
 
+    /**
+     * Update the visual representation of a specific tuile
+     */
+    public void updateTuile(int x, int y) {
+        gridTuileView.updateTuile(x, y);
+    }
+
+    /**
+     * Update all tuiles in the grid
+     */
+    public void updateAllTuiles() {
+        gridTuileView.updateAllTuiles();
+    }
+
+    /**
+     * Highlight a specific tuile (for possible moves, etc.)
+     */
+    public void highlightTuile(int x, int y, boolean highlight) {
+        gridTuileView.highlightTuile(x, y, highlight);
+    }
+
+    /**
+     * Get the TuileView at the specified coordinates
+     */
+    public TuileView getTuileView(int x, int y) {
+        return gridTuileView.getTuileView(x, y);
+    }
+
+    /**
+     * Add an action listener to a specific tuile
+     */
+    public void addTuileActionListener(int x, int y, ActionListener listener) {
+        gridTuileView.addTuileActionListener(x, y, listener);
+    }
+
+    /**
+     * Get the GridTuileView component
+     */
+    public GridTuileView getGridTuileView() {
+        return gridTuileView;
+    }
+
+    // Getters for UI components
     public JButton getFinDeTourButton() {
         return finDeTourButton;
     }

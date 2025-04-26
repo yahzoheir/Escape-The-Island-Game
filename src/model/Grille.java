@@ -52,6 +52,7 @@ public class Grille {
     }
 
     public Tuile getTuile(int x, int y) { return tuiles[x][y]; }
+    public Tuile[][] getTuiles() { return tuiles; }
 
     public void inonderTroisTuiles() {
         List<Tuile> tuilesDisponibles = new ArrayList<>();

@@ -6,7 +6,7 @@ import model.TypeCle;
 import model.TypeArtefact;
 import model.Tuile;
 import view.GameView;
-import javax.swing.JButton;
+import view.TuileView;
 
 import java.awt.*;
 import java.awt.event.ActionEvent;
@@ -45,11 +45,14 @@ public class GameController {
         // Initialize special tiles
         initializeSpecialTiles();
 
+        // Initialize the GameView with tuiles
+        view.initializeGrid(grille.getTuiles());
+
         // Gestion des déplacements
         for (int i = 0; i < taille; i++) {
             for (int j = 0; j < taille; j++) {
                 int x = i, y = j;
-                view.getButton(i, j).addActionListener(new ActionListener() {
+                view.addTuileActionListener(x, y, new ActionListener() {
                     public void actionPerformed(ActionEvent e) {
                         Joueur joueurActuel = joueurs.get(joueurActuelIndex);
 
@@ -83,14 +86,14 @@ public class GameController {
         view.getFinDeTourButton().addActionListener(new ActionListener() {
             public void actionPerformed(ActionEvent e) {
                 if (gameOver) return;
-                
-                grille.inonderTroisTuiles();
+
+                inonderTroisTuiles();
                 view.echo("Trois tuiles ont été inondées.");
-                
+
                 // Distribution aléatoire de clés
                 Joueur joueurActuel = joueurs.get(joueurActuelIndex);
                 distribuerCleAleatoire(joueurActuel);
-                
+
                 verifierVictoire();
                 if (!gameOver) {
                     passerAuJoueurSuivant();
@@ -119,7 +122,7 @@ public class GameController {
         // Check if any existing tile of the same type is adjacent
         for (int[] pos : existingPositions) {
             if (grille.getTuile(pos[0], pos[1]).getTypeSpecial() == type &&
-                arePositionsAdjacent(x, y, pos[0], pos[1])) {
+                    arePositionsAdjacent(x, y, pos[0], pos[1])) {
                 return false;
             }
         }
@@ -150,10 +153,10 @@ public class GameController {
 
         // Place exactly two tiles for each artefact type
         Tuile.TypeTuileSpeciale[] artefactTypes = {
-            Tuile.TypeTuileSpeciale.AIR,
-            Tuile.TypeTuileSpeciale.EAU,
-            Tuile.TypeTuileSpeciale.FEU,
-            Tuile.TypeTuileSpeciale.TERRE
+                Tuile.TypeTuileSpeciale.AIR,
+                Tuile.TypeTuileSpeciale.EAU,
+                Tuile.TypeTuileSpeciale.FEU,
+                Tuile.TypeTuileSpeciale.TERRE
         };
 
         for (Tuile.TypeTuileSpeciale type : artefactTypes) {
@@ -164,7 +167,7 @@ public class GameController {
                 for (int i = 0; i < grille.getTaille(); i++) {
                     for (int j = 0; j < grille.getTaille(); j++) {
                         if (grille.getTuile(i, j).getTypeSpecial() == Tuile.TypeTuileSpeciale.NORMAL &&
-                            canPlaceArtefactType(placedPositions, type, i, j)) {
+                                canPlaceArtefactType(placedPositions, type, i, j)) {
                             validPositions.add(new int[]{i, j});
                         }
                     }
@@ -199,7 +202,7 @@ public class GameController {
     private void verifierRecuperationArtefact(Joueur joueur) {
         Tuile tuileActuelle = grille.getTuile(joueur.getX(), joueur.getY());
         Tuile.TypeTuileSpeciale typeTuile = tuileActuelle.getTypeSpecial();
-        
+
         if (typeTuile != Tuile.TypeTuileSpeciale.NORMAL && typeTuile != Tuile.TypeTuileSpeciale.HELICOPTERE) {
             TypeCle cleNecessaire = TypeCle.valueOf(typeTuile.name());
             if (joueur.getCles().contains(cleNecessaire)) {
@@ -237,14 +240,8 @@ public class GameController {
 
         if (tousLesArtefacts && tousSurHelicoptere) {
             view.echo("Victoire ! Vous avez quitté l'île !");
-            // Disable all buttons
-            for (int i = 0; i < grille.getTaille(); i++) {
-                for (int j = 0; j < grille.getTaille(); j++) {
-                    view.getButton(i, j).setEnabled(false);
-                }
-            }
-            view.getFinDeTourButton().setEnabled(false);
-            view.getAssecherButton().setEnabled(false);
+            disableGame();
+            gameOver = true;
         }
     }
 
@@ -276,62 +273,49 @@ public class GameController {
     private void mettreAJourVue() {
         if (gameOver) return;
 
+        // Clear all highlights first
         for (int i = 0; i < grille.getTaille(); i++) {
             for (int j = 0; j < grille.getTaille(); j++) {
-                Tuile tuile = grille.getTuile(i, j);
-                JButton button = view.getButton(i, j);
-                
-                // Set background color based on tile state
-                switch (tuile.getEtat()) {
-                    case NORMALE:
-                        button.setBackground(Color.GREEN);
-                        break;
-                    case INONDEE:
-                        button.setBackground(Color.BLUE);
-                        break;
-                    case SUBMERGEE:
-                        button.setBackground(Color.DARK_GRAY);
-                        break;
-                }
+                view.highlightTuile(i, j, false);
+            }
+        }
 
-                // Build button text
-                StringBuilder buttonText = new StringBuilder();
-                
-                // Check if any players are on this tile
-                boolean player1Here = false;
-                boolean player2Here = false;
-                
-                if (joueurs.get(0).getX() == i && joueurs.get(0).getY() == j) {
-                    buttonText.append("🚶");
-                    player1Here = true;
-                }
-                if (joueurs.get(1).getX() == i && joueurs.get(1).getY() == j) {
-                    buttonText.append("🧍");
-                    player2Here = true;
-                }
+        // Update all tile views
+        for (int i = 0; i < grille.getTaille(); i++) {
+            for (int j = 0; j < grille.getTaille(); j++) {
+                TuileView tuileView = view.getTuileView(i, j);
+                if (tuileView != null) {
+                    // Update the tile view (it will handle its own appearance)
+                    tuileView.updateView();
 
-                // Add special tile icon if not submerged
-                if (tuile.getEtat() != Tuile.Etat.SUBMERGEE) {
-                    switch (tuile.getTypeSpecial()) {
-                        case AIR:
-                            buttonText.append("💨");
-                            break;
-                        case EAU:
-                            buttonText.append("💧");
-                            break;
-                        case FEU:
-                            buttonText.append("🔥");
-                            break;
-                        case TERRE:
-                            buttonText.append("🌍");
-                            break;
-                        case HELICOPTERE:
-                            buttonText.append("🚁");
-                            break;
+                    // Add player indicators if they're on this tile
+                    boolean player1Here = (joueurs.get(0).getX() == i && joueurs.get(0).getY() == j);
+                    boolean player2Here = (joueurs.get(1).getX() == i && joueurs.get(1).getY() == j);
+
+                    // Highlight tiles that are valid moves for the current player
+                    Joueur joueurActuel = joueurs.get(joueurActuelIndex);
+                    if (modeAssechement) {
+                        if (estAssechementValide(joueurActuel, i, j)) {
+                            view.highlightTuile(i, j, true);
+                        }
+                    } else {
+                        if (estDeplacementValide(joueurActuel, i, j)) {
+                            view.highlightTuile(i, j, true);
+                        }
+                    }
+
+                    // We can store player positions in the TuileView's contentLabel
+                    // Add a method to TuileView to set player presence
+                    if (player1Here || player2Here) {
+                        String players = "";
+                        if (player1Here) players += "🚶";
+                        if (player2Here) players += "🧍";
+                        // We'll need to add a setPlayers method to TuileView
+                        setPlayersOnTuileView(tuileView, players);
+                    } else {
+                        setPlayersOnTuileView(tuileView, "");
                     }
                 }
-
-                button.setText(buttonText.toString());
             }
         }
 
@@ -388,10 +372,18 @@ public class GameController {
         }
 
         view.setInventory(
-            player1Keys.length() == 0 ? "aucune" : player1Keys.toString(),
-            player2Keys.length() == 0 ? "aucune" : player2Keys.toString(),
-            sharedArtefacts.length() == 0 ? "aucun" : sharedArtefacts.toString()
+                player1Keys.length() == 0 ? "aucune" : player1Keys.toString(),
+                player2Keys.length() == 0 ? "aucune" : player2Keys.toString(),
+                sharedArtefacts.length() == 0 ? "aucun" : sharedArtefacts.toString()
         );
+    }
+
+    // Helper method to set players on a TuileView
+    // This will need to be implemented in TuileView
+    private void setPlayersOnTuileView(TuileView tuileView, String players) {
+        // This assumes we add a setPlayers method to TuileView
+        // You'll need to add this method to your TuileView class
+        tuileView.setPlayers(players);
     }
 
     private boolean isArtefactCollected(TypeArtefact artefact) {
@@ -412,7 +404,7 @@ public class GameController {
                     clesDisponibles.add(cle);
                 }
             }
-            
+
             if (!clesDisponibles.isEmpty()) {
                 TypeCle cleTrouvee = clesDisponibles.get(random.nextInt(clesDisponibles.size()));
                 joueur.addCle(cleTrouvee);
@@ -432,8 +424,8 @@ public class GameController {
         for (int i = 0; i < grille.getTaille(); i++) {
             for (int j = 0; j < grille.getTaille(); j++) {
                 Tuile tuile = grille.getTuile(i, j);
-                if (tuile.getTypeSpecial() == Tuile.TypeTuileSpeciale.HELICOPTERE && 
-                    tuile.getEtat() == Tuile.Etat.SUBMERGEE) {
+                if (tuile.getTypeSpecial() == Tuile.TypeTuileSpeciale.HELICOPTERE &&
+                        tuile.getEtat() == Tuile.Etat.SUBMERGEE) {
                     gameOver = true;
                     view.echo("Défaite : le héliport a été submergé...");
                     disableGame();
@@ -448,11 +440,11 @@ public class GameController {
                 Tuile tuile = grille.getTuile(i, j);
                 if (tuile.getEtat() == Tuile.Etat.SUBMERGEE) {
                     Tuile.TypeTuileSpeciale type = tuile.getTypeSpecial();
-                    if (type == Tuile.TypeTuileSpeciale.AIR || 
-                        type == Tuile.TypeTuileSpeciale.EAU || 
-                        type == Tuile.TypeTuileSpeciale.FEU || 
-                        type == Tuile.TypeTuileSpeciale.TERRE) {
-                        
+                    if (type == Tuile.TypeTuileSpeciale.AIR ||
+                            type == Tuile.TypeTuileSpeciale.EAU ||
+                            type == Tuile.TypeTuileSpeciale.FEU ||
+                            type == Tuile.TypeTuileSpeciale.TERRE) {
+
                         // Check if any player has this artefact
                         boolean artefactCollected = false;
                         for (Joueur joueur : joueurs) {
@@ -461,7 +453,7 @@ public class GameController {
                                 break;
                             }
                         }
-                        
+
                         if (!artefactCollected) {
                             gameOver = true;
                             view.echo("Défaite : l'artefact " + type + " est devenu inaccessible.");
@@ -477,7 +469,9 @@ public class GameController {
     private void disableGame() {
         for (int i = 0; i < grille.getTaille(); i++) {
             for (int j = 0; j < grille.getTaille(); j++) {
-                view.getButton(i, j).setEnabled(false);
+                if (view.getTuileView(i, j) != null) {
+                    view.getTuileView(i, j).setEnabled(false);
+                }
             }
         }
         view.getFinDeTourButton().setEnabled(false);
