@@ -104,8 +104,14 @@ public class GameController {
         // Gestion du bouton "Assécher"
         view.getAssecherButton().addActionListener(new ActionListener() {
             public void actionPerformed(ActionEvent e) {
-                modeAssechement = true;
-                view.echo("Sélectionnez une case à assécher.");
+                if(modeAssechement) {
+                    modeAssechement = false;
+                    view.echo("Sélectionnez une case sur laquelle se déplacer.");
+                }
+                else {
+                    modeAssechement = true;
+                    view.echo("Sélectionnez une case à assécher.");
+                }
             }
         });
 
@@ -208,6 +214,7 @@ public class GameController {
             if (joueur.getCles().contains(cleNecessaire)) {
                 joueur.getCles().remove(cleNecessaire);
                 joueur.addArtefact(TypeArtefact.valueOf(typeTuile.name()));
+                tuileActuelle.setTypeSpecial(Tuile.TypeTuileSpeciale.NORMAL);
                 view.echo("Artefact " + typeTuile + " récupéré !");
             }
         }
@@ -273,6 +280,12 @@ public class GameController {
     private void mettreAJourVue() {
         if (gameOver) return;
 
+        if(actionsRestantes==0) {
+            view.getAssecherButton().setEnabled(false);
+        }
+        else {
+            view.getAssecherButton().setEnabled(true);
+        }
         // Clear all highlights first
         for (int i = 0; i < grille.getTaille(); i++) {
             for (int j = 0; j < grille.getTaille(); j++) {
@@ -309,7 +322,7 @@ public class GameController {
                     if (player1Here || player2Here) {
                         String players = "";
                         if (player1Here) players += "🚶";
-                        if (player2Here) players += "🧍";
+                        if (player2Here) players += "🚶";
                         // We'll need to add a setPlayers method to TuileView
                         setPlayersOnTuileView(tuileView, players);
                     } else {

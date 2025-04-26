@@ -2,10 +2,12 @@ package view;
 
 import model.Tuile;
 
+import javax.imageio.ImageIO;
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.io.File;
 import java.util.ArrayList;
 
 public class TuileView extends JLayeredPane {
@@ -28,9 +30,9 @@ public class TuileView extends JLayeredPane {
 
     static {
         try {
-            waterImage = new ImageIcon("resources/images/water.png").getImage();
-            grassDrownedImage = new ImageIcon("resources/images/grass_drowned.png").getImage();
-            grassDryImage = new ImageIcon("resources/images/grass_dry.png").getImage();
+            waterImage = ImageIO.read(new File("resources/images/water.png"));;
+            grassDrownedImage = ImageIO.read(new File("resources/images/grass_drowned.png"));
+            grassDryImage = ImageIO.read(new File("resources/images/grass_dry.png"));
         } catch (Exception e) {
             System.err.println("Error loading images: " + e.getMessage());
             e.printStackTrace();
