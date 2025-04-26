@@ -132,6 +132,10 @@ public class GameController {
                 joueurActuel.deplacer(x, y);
                 actionsRestantes--;
                 view.echo(joueurActuel.getNom() + " déplacé en (" + x + ", " + y + ")");
+
+                // Update UI to show player in new position
+                uiController.updatePlayerPositions();
+
                 gameStateController.verifierRecuperationArtefact(joueurActuel);
                 uiController.updateView(joueurActuelIndex, actionsRestantes, modeAssechement);
             } else {

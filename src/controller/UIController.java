@@ -6,8 +6,10 @@ import model.Joueur;
 import model.TypeArtefact;
 import model.TypeCle;
 import view.GameView;
+import view.PlayerView;
 import view.TuileView;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class UIController {
@@ -16,11 +18,18 @@ public class UIController {
     private List<Joueur> joueurs;
     private PlayerController playerController;
 
+    private ArrayList<PlayerView> playerViews = new ArrayList<>();
+
     public UIController(GameView view, Grille grille, List<Joueur> joueurs) {
         this.view = view;
         this.grille = grille;
         this.joueurs = joueurs;
         this.playerController = new PlayerController(null, grille); // Just for validation methods
+
+        // Create player views
+        for (Joueur joueur : joueurs) {
+            playerViews.add(new PlayerView(joueur));
+        }
     }
 
     public void updateView(int joueurActuelIndex, int actionsRestantes, boolean modeAssechement) {
@@ -59,15 +68,6 @@ public class UIController {
                         }
                     }
 
-                    // Add player indicators
-                    if (player1Here || player2Here) {
-                        String players = "";
-                        if (player1Here) players += "🚶";
-                        if (player2Here) players += "🚶";
-                        setPlayersOnTuileView(tuileView, players);
-                    } else {
-                        setPlayersOnTuileView(tuileView, "");
-                    }
                 }
             }
         }
@@ -77,6 +77,12 @@ public class UIController {
 
         // Build inventory strings
         updateInventoryDisplay();
+
+        // Update player positions
+        updatePlayerPositions();
+
+        // Update the grid
+        view.updateAllTuiles();
     }
 
     private void updateInventoryDisplay() {
@@ -134,8 +140,39 @@ public class UIController {
         );
     }
 
-    // Helper method to set players on a TuileView
-    private void setPlayersOnTuileView(TuileView tuileView, String players) {
-        tuileView.setPlayers(players);
+    public void updatePlayerPositions() {
+        // First clear all player views from all tiles
+        for (int i = 0; i < grille.getTaille(); i++) {
+            for (int j = 0; j < grille.getTaille(); j++) {
+                if (view.getTuileView(i, j) != null) {
+                    view.getTuileView(i, j).clearPlayerViews();
+                }
+            }
+        }
+
+        // Then place player views on their current tiles
+        for (int i = 0; i < joueurs.size(); i++) {
+            Joueur joueur = joueurs.get(i);
+            int x = joueur.getX();
+            int y = joueur.getY();
+
+            if (view.getTuileView(x, y) != null) {
+                ArrayList<PlayerView> playersOnTile = new ArrayList<>();
+
+                // Find all players on this tile
+                for (int j = 0; j < joueurs.size(); j++) {
+                    if (joueurs.get(j).getX() == x && joueurs.get(j).getY() == y) {
+                        playersOnTile.add(playerViews.get(j));
+                    }
+                }
+
+                view.getTuileView(x, y).setPlayerViews(playersOnTile);
+            }
+        }
     }
+
+    // Helper method to set players on a TuileView
+//    private void setPlayersOnTuileView(TuileView tuileView, String players) {
+//        tuileView.setPlayers(players);
+//    }
 }
