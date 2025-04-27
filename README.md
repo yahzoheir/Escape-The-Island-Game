@@ -1,10 +1,15 @@
 # L'Île Interdite
 
+## Téléchargement de l'application
+
+Vous pouvez télécharger la dernière version de l'application en cliquant sur le lien ci-dessous :
+
+[Télécharger l'application](https://gitlab.dsi.universite-paris-saclay.fr/-/project/45857/uploads/212c3d7c7e17bf6121eaca5aa48f81ab/ForbiddenIsland.jar)
 
 ## Description
 L'Île Interdite est une adaptation numérique du jeu de plateau coopératif du même nom. Dans cette version, les joueurs doivent collaborer pour récupérer quatre artefacts avant que l'île ne soit complètement submergée. Le jeu combine stratégie, coopération et gestion des ressources dans un environnement dynamique où chaque décision compte.
 
-<div style="display: flex; flex-wrap: wrap; gap: 10px;">
+<div style="display: flex; flex-wrap: wrap; gap: 1px; width: 100%;">
   <img src="affichage_1.png" alt="Interface du jeu 1" style="width: 45%; height: auto;"/>
   <img src="affichage_2.png" alt="Interface du jeu 2" style="width: 45%; height: auto;"/>
   <img src="affichage_3.png" alt="Interface du jeu 3" style="width: 45%; height: auto;"/>
