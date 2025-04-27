@@ -1,12 +1,11 @@
 package view;
 
-import javax.imageio.ImageIO;
-import javax.swing.*;
 import java.awt.*;
-import java.awt.image.BufferedImage;
 import java.io.File;
 import java.util.HashMap;
 import java.util.Map;
+import javax.imageio.ImageIO;
+import javax.swing.*;
 
 public class PlayerUIView extends JPanel {
     private JLabel nameLabel;
@@ -153,12 +152,27 @@ public class PlayerUIView extends JPanel {
             noKeysLabel.setVerticalAlignment(JLabel.CENTER);
             iconsPanel.add(noKeysLabel);
         } else {
-            for (String keyType : keys) {
+            for (String keyInfo : keys) {
+                String keyType = keyInfo.split(" x")[0]; // Get the key type without the count
                 ImageIcon keyIcon = keyIcons.get(keyType);
                 if (keyIcon != null) {
+                    JPanel keyContainer = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
+                    keyContainer.setBackground(null);
+                    
                     JLabel keyLabel = new JLabel(keyIcon);
                     keyLabel.setToolTipText("Clé: " + keyType);
-                    iconsPanel.add(keyLabel);
+                    keyContainer.add(keyLabel);
+
+                    // Add count label if there's more than one key
+                    if (keyInfo.contains(" x")) {
+                        String count = keyInfo.split(" x")[1];
+                        JLabel countLabel = new JLabel("x" + count);
+                        countLabel.setFont(new Font("Dialog", Font.PLAIN, 10));
+                        countLabel.setForeground(Color.BLACK);
+                        keyContainer.add(countLabel);
+                    }
+
+                    iconsPanel.add(keyContainer);
                 }
             }
         }

@@ -1,7 +1,9 @@
 package model;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 public class Joueur {
     private String nom;
@@ -23,6 +25,14 @@ public class Joueur {
     public int getY() { return y; }
     public List<TypeCle> getCles() { return cles; }
     public List<TypeArtefact> getArtefacts() { return artefacts; }
+
+    public Map<TypeCle, Integer> getKeyCounts() {
+        Map<TypeCle, Integer> counts = new HashMap<>();
+        for (TypeCle cle : cles) {
+            counts.put(cle, counts.getOrDefault(cle, 0) + 1);
+        }
+        return counts;
+    }
 
     public void addCle(TypeCle cle) {
         cles.add(cle);
@@ -58,5 +68,18 @@ public class Joueur {
 
     public void setHasUsedSpecialActionThisTurn(boolean hasUsed) {
         this.hasUsedSpecialActionThisTurn = hasUsed;
+    }
+
+    public boolean hasKey(TypeCle cle) {
+        return cles.contains(cle);
+    }
+
+    public boolean giveKeyTo(Joueur otherPlayer, TypeCle cle) {
+        if (cles.contains(cle)) {
+            cles.remove(cle);
+            otherPlayer.addCle(cle);
+            return true;
+        }
+        return false;
     }
 }

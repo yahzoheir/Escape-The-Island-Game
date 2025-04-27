@@ -1,5 +1,8 @@
 package controller;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
 import model.Grille;
 import model.Joueur;
 import model.TypeArtefact;
@@ -7,9 +10,6 @@ import model.TypeCle;
 import view.GameView;
 import view.PlayerView;
 import view.TuileView;
-
-import java.util.ArrayList;
-import java.util.List;
 
 public class UIController {
     private GameView view;
@@ -34,6 +34,7 @@ public class UIController {
     public void updateView(int joueurActuelIndex, int actionsRestantes, boolean modeAssechement) {
         // Update button states
         view.getAssecherButton().setEnabled(actionsRestantes > 0);
+        view.getDonnerCleButton().setEnabled(actionsRestantes > 0);
 
         // Clear all highlights first
         for (int i = 0; i < grille.getTaille(); i++) {
@@ -59,8 +60,23 @@ public class UIController {
                             view.highlightTuile(i, j, true);
                         }
                     } else {
-                        if (playerController.estDeplacementValide(joueurActuel, i, j)) {
-                            view.highlightTuile(i, j, true);
+                        // Check if we're in key exchange mode
+                        if (view.isKeyExchangeMode()) {
+                            // Highlight tiles with other players on the same tile as the current player
+                            if (i == joueurActuel.getX() && j == joueurActuel.getY()) {
+                                for (Joueur otherPlayer : joueurs) {
+                                    if (otherPlayer != joueurActuel && 
+                                        otherPlayer.getX() == i && 
+                                        otherPlayer.getY() == j) {
+                                        view.highlightTuile(i, j, true);
+                                        break;
+                                    }
+                                }
+                            }
+                        } else {
+                            if (playerController.estDeplacementValide(joueurActuel, i, j)) {
+                                view.highlightTuile(i, j, true);
+                            }
                         }
                     }
                 }
@@ -102,11 +118,15 @@ public class UIController {
      */
     private String[] getPlayerKeyTypes(Joueur joueur) {
         List<String> keyTypes = new ArrayList<>();
+        Map<TypeCle, Integer> keyCounts = joueur.getKeyCounts();
 
-        for (TypeCle cle : TypeCle.values()) {
-            if (joueur.getCles().contains(cle)) {
-                keyTypes.add(cle.name());
+        for (Map.Entry<TypeCle, Integer> entry : keyCounts.entrySet()) {
+            String keyType = entry.getKey().name();
+            int count = entry.getValue();
+            if (count > 1) {
+                keyType += " x" + count;
             }
+            keyTypes.add(keyType);
         }
 
         return keyTypes.toArray(new String[0]);

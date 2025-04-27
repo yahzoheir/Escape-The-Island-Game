@@ -1,14 +1,14 @@
 package view;
 
-import model.Tuile;
 import java.awt.*;
 import java.awt.event.ActionListener;
 import java.awt.image.BufferedImage;
 import java.io.File;
-import java.io.IOException;
 import java.util.ArrayList;
+import java.util.List;
 import javax.imageio.ImageIO;
 import javax.swing.*;
+import model.*;
 
 public class GameView extends JPanel {
     // Static constant for tile size - changed from 128 to 96
@@ -21,6 +21,7 @@ public class GameView extends JPanel {
     private JButton specialActionsButton;
     private JButton replayButton;
     private JButton menuButton;
+    private JButton donnerCleButton;
     private JPanel gameButtonsPanel;
     private JPanel gameOverButtonsPanel;
     private JLabel actionsLabel;
@@ -45,6 +46,8 @@ public class GameView extends JPanel {
     private ImageIcon earthIcon;
 
     private Image backgroundImage;
+
+    private boolean keyExchangeMode;
 
     public GameView(int taille) {
         this.taille = taille;
@@ -234,6 +237,11 @@ public class GameView extends JPanel {
         mainInfoPanel.add(gameButtonsPanel);
         mainInfoPanel.add(gameOverButtonsPanel);  // Add the game over buttons panel
         mainInfoPanel.setBackground(new Color(0xc0d470));
+
+        donnerCleButton = new JButton("Donner Clé");
+        gameButtonsPanel.add(donnerCleButton);
+
+        keyExchangeMode = false;
     }
 
     /**
@@ -379,6 +387,10 @@ public class GameView extends JPanel {
         return menuButton;
     }
 
+    public JButton getDonnerCleButton() {
+        return donnerCleButton;
+    }
+
     public void setActionsLabel(int actions) {
         actionsLabel.setText("Actions restantes : " + actions);
     }
@@ -496,5 +508,40 @@ public class GameView extends JPanel {
 
     public JButton getSpecialActionButton() {
         return specialActionsButton;
+    }
+
+    public TypeCle showKeySelectionDialog(List<TypeCle> availableKeys) {
+        JDialog dialog = new JDialog((Frame) SwingUtilities.getWindowAncestor(this), "Sélectionner une clé", true);
+        JPanel panel = new JPanel(new GridLayout(availableKeys.size() + 1, 1));
+        
+        TypeCle[] selectedKey = new TypeCle[1];
+        
+        for (TypeCle key : availableKeys) {
+            JButton keyButton = new JButton(key.toString());
+            keyButton.addActionListener(e -> {
+                selectedKey[0] = key;
+                dialog.dispose();
+            });
+            panel.add(keyButton);
+        }
+        
+        JButton cancelButton = new JButton("Annuler");
+        cancelButton.addActionListener(e -> dialog.dispose());
+        panel.add(cancelButton);
+        
+        dialog.add(panel);
+        dialog.pack();
+        dialog.setLocationRelativeTo(this);
+        dialog.setVisible(true);
+        
+        return selectedKey[0];
+    }
+
+    public boolean isKeyExchangeMode() {
+        return keyExchangeMode;
+    }
+
+    public void setKeyExchangeMode(boolean mode) {
+        this.keyExchangeMode = mode;
     }
 }

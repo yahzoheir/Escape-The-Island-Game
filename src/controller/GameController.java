@@ -18,6 +18,7 @@ public class GameController {
     private GameView view;
     private int actionsRestantes;
     private boolean modeAssechement;
+    private boolean modeKeyExchange;
     private Random random;
     private boolean gameOver;
     private MainView mainFrame;
@@ -51,6 +52,7 @@ public class GameController {
         joueurActuelIndex = 0;
         actionsRestantes = 3;
         modeAssechement = false;
+        modeKeyExchange = false;
 
         // Initialize components
         tileInitializer = new TileInitializer(grille, random);
@@ -176,6 +178,23 @@ public class GameController {
             }
         });
 
+        // Gestion du bouton "Donner Clé"
+        view.getDonnerCleButton().addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                if (modeKeyExchange) {
+                    modeKeyExchange = false;
+                    view.setKeyExchangeMode(false);
+                    view.echo("Sélectionnez une case sur laquelle se déplacer.");
+                } else {
+                    modeKeyExchange = true;
+                    view.setKeyExchangeMode(true);
+                    view.echo("Sélectionnez un joueur à qui donner une clé.");
+                }
+                uiController.updateView(joueurActuelIndex, actionsRestantes, modeAssechement);
+            }
+        });
+
         // Special Action button listener
         view.getSpecialActionButton().addActionListener(new ActionListener() {
             @Override
@@ -284,15 +303,68 @@ public class GameController {
         }
     }
 
+    private void handleKeyExchange(int x, int y) {
+        Joueur currentPlayer = joueurs.get(joueurActuelIndex);
+        Tuile currentTile = grille.getTuile(currentPlayer.getX(), currentPlayer.getY());
+        Tuile targetTile = grille.getTuile(x, y);
+
+        // Check if the target tile is the same as the current player's tile
+        if (currentTile != targetTile) {
+            view.echo("Vous ne pouvez donner une clé qu'à un joueur sur la même case que vous.");
+            return;
+        }
+
+        // Find the target player
+        Joueur targetPlayer = null;
+        for (Joueur player : joueurs) {
+            if (player.getX() == x && player.getY() == y && player != currentPlayer) {
+                targetPlayer = player;
+                break;
+            }
+        }
+
+        if (targetPlayer == null) {
+            view.echo("Aucun joueur trouvé sur cette case.");
+            return;
+        }
+
+        // Show key selection dialog
+        List<TypeCle> availableKeys = currentPlayer.getCles();
+        if (availableKeys.isEmpty()) {
+            view.echo("Vous n'avez pas de clés à donner.");
+            return;
+        }
+
+        TypeCle selectedKey = view.showKeySelectionDialog(availableKeys);
+        if (selectedKey != null) {
+            if (currentPlayer.giveKeyTo(targetPlayer, selectedKey)) {
+                actionsRestantes--;
+                view.echo("Clé donnée avec succès à " + targetPlayer.getNom());
+                uiController.updateView(joueurActuelIndex, actionsRestantes, modeAssechement);
+            }
+        }
+
+        modeKeyExchange = false;
+    }
+
     private void handleTileClick(int x, int y) {
-        Joueur joueurActuel = joueurs.get(joueurActuelIndex);
+        if (gameOver) return;
+
+        Joueur currentPlayer = joueurs.get(joueurActuelIndex);
+        Tuile currentTile = grille.getTuile(currentPlayer.getX(), currentPlayer.getY());
+        Tuile targetTile = grille.getTuile(x, y);
+
+        if (modeKeyExchange) {
+            handleKeyExchange(x, y);
+            return;
+        }
 
         // Handle Pilote's flight ability
-        if (playerController.isSpecialActionActive() && joueurActuel instanceof Pilote) {
+        if (playerController.isSpecialActionActive() && currentPlayer instanceof Pilote) {
             if (playerController.isPiloteFlightValid(x, y)) {
-                joueurActuel.deplacer(x, y);
+                currentPlayer.deplacer(x, y);
                 actionsRestantes--;
-                joueurActuel.setHasUsedSpecialActionThisTurn(true);
+                currentPlayer.setHasUsedSpecialActionThisTurn(true);
                 playerController.setSpecialActionActive(false);
                 view.echo("Pilote s'est téléporté en (" + x + ", " + y + ")");
 
@@ -301,7 +373,7 @@ public class GameController {
                 uiController.updateView(joueurActuelIndex, actionsRestantes, modeAssechement);
 
                 // Check for artifact retrieval
-                gameStateController.verifierRecuperationArtefact(joueurActuel);
+                gameStateController.verifierRecuperationArtefact(currentPlayer);
                 return;
             } else {
                 view.echo("Cette case est submergée, vous ne pouvez pas vous y téléporter.");
@@ -311,10 +383,10 @@ public class GameController {
 
         if (modeAssechement) {
             // Handle Ingenieur's special action (dry two tiles for one action)
-            if (playerController.isSpecialActionActive() && joueurActuel instanceof Ingenieur) {
-                Ingenieur ingenieur = (Ingenieur) joueurActuel;
+            if (playerController.isSpecialActionActive() && currentPlayer instanceof Ingenieur) {
+                Ingenieur ingenieur = (Ingenieur) currentPlayer;
 
-                if (playerController.estAssechementValide(joueurActuel, x, y)) {
+                if (playerController.estAssechementValide(currentPlayer, x, y)) {
                     grille.getTuile(x, y).assecher();
                     view.echo("Tuile (" + x + ", " + y + ") asséchée.");
 
@@ -337,7 +409,7 @@ public class GameController {
                 }
             }
             // Regular drying action
-            else if (actionsRestantes > 0 && playerController.estAssechementValide(joueurActuel, x, y)) {
+            else if (actionsRestantes > 0 && playerController.estAssechementValide(currentPlayer, x, y)) {
                 grille.getTuile(x, y).assecher();
                 actionsRestantes--;
                 view.echo("Tuile (" + x + ", " + y + ") asséchée.");
@@ -347,15 +419,15 @@ public class GameController {
                 view.echo("Impossible d'assécher cette case.");
             }
         } else {
-            if (actionsRestantes > 0 && playerController.estDeplacementValide(joueurActuel, x, y)) {
-                joueurActuel.deplacer(x, y);
+            if (actionsRestantes > 0 && playerController.estDeplacementValide(currentPlayer, x, y)) {
+                currentPlayer.deplacer(x, y);
                 actionsRestantes--;
-                view.echo(joueurActuel.getNom() + " déplacé en (" + x + ", " + y + ")");
+                view.echo(currentPlayer.getNom() + " déplacé en (" + x + ", " + y + ")");
 
                 // Update UI to show player in new position
                 uiController.updatePlayerPositions();
 
-                gameStateController.verifierRecuperationArtefact(joueurActuel);
+                gameStateController.verifierRecuperationArtefact(currentPlayer);
                 uiController.updateView(joueurActuelIndex, actionsRestantes, modeAssechement);
             } else {
                 view.echo("Déplacement impossible");

@@ -1,14 +1,13 @@
 // 4. GameStateManager class (GameStateManager.java)
 package controller;
 
+import java.util.ArrayList;
+import java.util.List;
 import model.Grille;
 import model.Joueur;
 import model.Tuile;
 import model.TypeArtefact;
 import model.TypeCle;
-
-import java.util.ArrayList;
-import java.util.List;
 
 public class GameStateController {
     private GameController controller;
@@ -27,8 +26,20 @@ public class GameStateController {
 
         if (typeTuile != Tuile.TypeTuileSpeciale.NORMAL && typeTuile != Tuile.TypeTuileSpeciale.HELICOPTERE) {
             TypeCle cleNecessaire = TypeCle.valueOf(typeTuile.name());
-            if (joueur.getCles().contains(cleNecessaire)) {
-                joueur.getCles().remove(cleNecessaire);
+            
+            // Count how many keys of the required type the player has
+            int keyCount = 0;
+            for (TypeCle cle : joueur.getCles()) {
+                if (cle == cleNecessaire) {
+                    keyCount++;
+                }
+            }
+            
+            if (keyCount >= 4) {
+                // Remove four keys of the required type
+                for (int i = 0; i < 4; i++) {
+                    joueur.getCles().remove(cleNecessaire);
+                }
                 joueur.addArtefact(TypeArtefact.valueOf(typeTuile.name()));
                 tuileActuelle.setTypeSpecial(Tuile.TypeTuileSpeciale.NORMAL);
                 controller.getView().echo("Artefact " + typeTuile + " récupéré !");
@@ -148,7 +159,7 @@ public class GameStateController {
             }
 
             if (!atLeastOneTileNotSubmerged) {
-                // All tiles for this artefact are submerged, and it’s not collected => defeat
+                // All tiles for this artefact are submerged, and it's not collected => defeat
                 controller.getView().echo("Défaite : l'artefact " + typeSpecial + " est devenu inaccessible.");
 
                 try {
