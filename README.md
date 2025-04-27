@@ -4,7 +4,12 @@
 ## Description
 L'Île Interdite est une adaptation numérique du jeu de plateau coopératif du même nom. Dans cette version, les joueurs doivent collaborer pour récupérer quatre artefacts avant que l'île ne soit complètement submergée. Le jeu combine stratégie, coopération et gestion des ressources dans un environnement dynamique où chaque décision compte.
 
-![Interface du jeu]
+<div style="display: flex; flex-wrap: wrap; gap: 10px;">
+  <img src="affichage_1.png" alt="Interface du jeu 1" style="width: 45%; height: auto;"/>
+  <img src="affichage_2.png" alt="Interface du jeu 2" style="width: 45%; height: auto;"/>
+  <img src="affichage_3.png" alt="Interface du jeu 3" style="width: 45%; height: auto;"/>
+  <img src="affichage_4.png" alt="Interface du jeu 4" style="width: 45%; height: auto;"/>
+</div>
 
 ## Fonctionnalités Principales
 - **Mouvement des joueurs** : Déplacement sur l'île avec des capacités spéciales selon le type de joueur
