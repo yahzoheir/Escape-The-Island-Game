@@ -43,6 +43,7 @@ public class UIController {
         }
 
         Joueur joueurActuel = joueurs.get(joueurActuelIndex);
+        view.getSpecialActionButton().setEnabled(joueurActuel.hasSpecialAction() && actionsRestantes > 0);
 
         // Update all tile views
         for (int i = 0; i < grille.getTaille(); i++) {
@@ -83,18 +84,17 @@ public class UIController {
 
     private void updateInventoryDisplay() {
         // Convert player keys to string arrays for the new UI
-        String[] player1Keys = getPlayerKeyTypes(joueurs.get(0));
-        String[] player2Keys = getPlayerKeyTypes(joueurs.get(1));
+        String[][] playerKeys = new String[joueurs.size()][];
+        for (int i = 0; i < joueurs.size(); i++) {
+            playerKeys[i] = getPlayerKeyTypes(joueurs.get(i));
+        }
 
         // Get collected artifacts as a string array
         String[] collectedArtifacts = getCollectedArtifactTypes();
 
         // Update the UI
-        view.updatePlayerKeys(player1Keys, player2Keys);
+        view.updatePlayerKeys(playerKeys);
         view.updateArtifacts(collectedArtifacts);
-
-        // Also update the legacy inventory method to maintain compatibility
-        updateLegacyInventoryDisplay();
     }
 
     /**
@@ -133,64 +133,6 @@ public class UIController {
         }
 
         return artifactTypes.toArray(new String[0]);
-    }
-
-    /**
-     * Update the legacy inventory display method (to maintain compatibility)
-     */
-    private void updateLegacyInventoryDisplay() {
-        StringBuilder player1Keys = new StringBuilder();
-        StringBuilder player2Keys = new StringBuilder();
-        StringBuilder sharedArtefacts = new StringBuilder();
-
-        // Keys for player 1
-        for (TypeCle cle : TypeCle.values()) {
-            if (joueurs.get(0).getCles().contains(cle)) {
-                switch (cle) {
-                    case AIR: player1Keys.append("💨"); break;
-                    case EAU: player1Keys.append("💧"); break;
-                    case FEU: player1Keys.append("🔥"); break;
-                    case TERRE: player1Keys.append("🌍"); break;
-                }
-            }
-        }
-
-        // Keys for player 2
-        for (TypeCle cle : TypeCle.values()) {
-            if (joueurs.get(1).getCles().contains(cle)) {
-                switch (cle) {
-                    case AIR: player2Keys.append("💨"); break;
-                    case EAU: player2Keys.append("💧"); break;
-                    case FEU: player2Keys.append("🔥"); break;
-                    case TERRE: player2Keys.append("🌍"); break;
-                }
-            }
-        }
-
-        // Shared artefacts
-        for (TypeArtefact artefact : TypeArtefact.values()) {
-            boolean artefactCollected = false;
-            for (Joueur joueur : joueurs) {
-                if (joueur.getArtefacts().contains(artefact)) {
-                    artefactCollected = true;
-                    break;
-                }
-            }
-            if (artefactCollected) {
-                switch (artefact) {
-                    case AIR: sharedArtefacts.append("💨"); break;
-                    case EAU: sharedArtefacts.append("💧"); break;
-                    case FEU: sharedArtefacts.append("🔥"); break;
-                    case TERRE: sharedArtefacts.append("🌍"); break;
-                }
-            }
-        }
-
-        view.setInventory(
-                player1Keys.length() == 0 ? "aucune" : player1Keys.toString(),
-                player2Keys.length() == 0 ? "aucune" : player2Keys.toString(),
-                sharedArtefacts.length() == 0 ? "aucun" : sharedArtefacts.toString()
-        );
     }
 
     public void updatePlayerPositions() {

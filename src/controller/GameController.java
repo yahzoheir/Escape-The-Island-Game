@@ -1,11 +1,9 @@
 package controller;
 
-import model.Grille;
-import model.Joueur;
+import model.*;
 import view.GameView;
 import view.MainView;
-import view.MainView;
-import view.MenuView;
+import view.PlayerView;
 
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
@@ -38,9 +36,11 @@ public class GameController {
         random = new Random();
         gameOver = false;
 
-        // Création de joueurs
-        joueurs.add(new Joueur("Explorateur", 0, 0));
-        joueurs.add(new Joueur("Plongeur", taille - 1, taille - 1));
+        // Création de joueurs avec leurs types spécifiques
+        joueurs.add(new Explorateur(0, 0));
+        joueurs.add(new Ingenieur(0, taille - 1));
+        joueurs.add(new Pilote(taille - 1, 0));
+        joueurs.add(new Plongeur(taille - 1, taille - 1));
 
         joueurActuelIndex = 0;
         actionsRestantes = 3;
@@ -119,6 +119,14 @@ public class GameController {
             }
         });
 
+        // Special Action button listener
+        view.getSpecialActionButton().addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                handleSpecialAction();
+            }
+        });
+
         // Replay button listener
         view.getReplayButton().addActionListener(new ActionListener() {
             @Override
@@ -138,12 +146,139 @@ public class GameController {
         });
     }
 
-    // The rest of the GameController methods remain the same...
+    private void handleSpecialAction() {
+        Joueur joueurActuel = joueurs.get(joueurActuelIndex);
+
+        // Check if special action is already active - cancel it
+        if (playerController.isSpecialActionActive()) {
+            playerController.setSpecialActionActive(false);
+            modeAssechement = false;
+            view.echo("Action spéciale annulée.");
+
+            // Reset highlighting of tiles
+            for (int i = 0; i < grille.getTaille(); i++) {
+                for (int j = 0; j < grille.getTaille(); j++) {
+                    view.highlightTuile(i, j, false);
+                }
+            }
+
+            uiController.updateView(joueurActuelIndex, actionsRestantes, modeAssechement);
+            return;
+        }
+
+        // Check if player has actions left
+        if (actionsRestantes <= 0) {
+            view.echo("Vous n'avez plus d'actions disponibles pour ce tour.");
+            return;
+        }
+
+        // Handle special action based on player type
+        if (joueurActuel instanceof Ingenieur) {
+            handleIngenieurSpecialAction();
+        } else if (joueurActuel instanceof Pilote) {
+            handlePiloteSpecialAction();
+        } else if (joueurActuel instanceof Explorateur) {
+            view.echo("L'Explorateur peut se déplacer et assécher en diagonale sans action spéciale.");
+        } else if (joueurActuel instanceof Plongeur) {
+            view.echo("Le Plongeur peut traverser les tuiles submergées sans action spéciale.");
+        } else {
+            view.echo("Ce joueur n'a pas d'action spéciale à activer.");
+        }
+    }
+
+    private void handlePiloteSpecialAction() {
+        Pilote pilote = (Pilote) joueurs.get(joueurActuelIndex);
+
+        if (pilote.hasUsedSpecialActionThisTurn()) {
+            view.echo("Vous avez déjà utilisé votre capacité de vol ce tour-ci.");
+            return;
+        }
+
+        // Enter flight mode
+        playerController.setSpecialActionActive(true);
+        view.echo("Pilote: Cliquez sur n'importe quelle case non submergée pour vous y téléporter.");
+
+        // Highlight all valid tiles for flight
+        for (int i = 0; i < grille.getTaille(); i++) {
+            for (int j = 0; j < grille.getTaille(); j++) {
+                if (playerController.isPiloteFlightValid(i, j)) {
+                    view.highlightTuile(i, j, true);
+                }
+            }
+        }
+    }
+
+    private void handleIngenieurSpecialAction() {
+        Ingenieur ingenieur = (Ingenieur) joueurs.get(joueurActuelIndex);
+
+        if (actionsRestantes > 0) {
+            if (!ingenieur.hasUsedSpecialActionThisTurn()) {
+                modeAssechement = true;
+                playerController.setSpecialActionActive(true);
+                view.echo("Ingénieur: Vous pouvez assécher deux tuiles pour une action. Sélectionnez la première tuile.");
+                uiController.updateView(joueurActuelIndex, actionsRestantes, modeAssechement);
+            } else {
+                view.echo("Vous avez déjà utilisé votre capacité spéciale ce tour-ci.");
+            }
+        } else {
+            view.echo("Vous n'avez plus d'actions disponibles pour ce tour.");
+        }
+    }
+
     private void handleTileClick(int x, int y) {
         Joueur joueurActuel = joueurs.get(joueurActuelIndex);
 
+        // Handle Pilote's flight ability
+        if (playerController.isSpecialActionActive() && joueurActuel instanceof Pilote) {
+            if (playerController.isPiloteFlightValid(x, y)) {
+                joueurActuel.deplacer(x, y);
+                actionsRestantes--;
+                joueurActuel.setHasUsedSpecialActionThisTurn(true);
+                playerController.setSpecialActionActive(false);
+                view.echo("Pilote s'est téléporté en (" + x + ", " + y + ")");
+
+                // Update UI
+                uiController.updatePlayerPositions();
+                uiController.updateView(joueurActuelIndex, actionsRestantes, modeAssechement);
+
+                // Check for artifact retrieval
+                gameStateController.verifierRecuperationArtefact(joueurActuel);
+                return;
+            } else {
+                view.echo("Cette case est submergée, vous ne pouvez pas vous y téléporter.");
+                return;
+            }
+        }
+
         if (modeAssechement) {
-            if (actionsRestantes > 0 && playerController.estAssechementValide(joueurActuel, x, y)) {
+            // Handle Ingenieur's special action (dry two tiles for one action)
+            if (playerController.isSpecialActionActive() && joueurActuel instanceof Ingenieur) {
+                Ingenieur ingenieur = (Ingenieur) joueurActuel;
+
+                if (playerController.estAssechementValide(joueurActuel, x, y)) {
+                    grille.getTuile(x, y).assecher();
+                    view.echo("Tuile (" + x + ", " + y + ") asséchée.");
+
+                    if (ingenieur.hasUsedSpecialActionThisTurn()) {
+                        // This is the second tile being dried
+                        actionsRestantes--;
+                        modeAssechement = false;
+                        playerController.setSpecialActionActive(false);
+                        ingenieur.setHasUsedSpecialActionThisTurn(false);
+                        view.echo("Ingénieur a asséché deux tuiles pour une action.");
+                    } else {
+                        // This is the first tile being dried
+                        ingenieur.setHasUsedSpecialActionThisTurn(true);
+                        view.echo("Sélectionnez une deuxième tuile à assécher (même action).");
+                    }
+
+                    uiController.updateView(joueurActuelIndex, actionsRestantes, modeAssechement);
+                } else {
+                    view.echo("Impossible d'assécher cette case.");
+                }
+            }
+            // Regular drying action
+            else if (actionsRestantes > 0 && playerController.estAssechementValide(joueurActuel, x, y)) {
                 grille.getTuile(x, y).assecher();
                 actionsRestantes--;
                 view.echo("Tuile (" + x + ", " + y + ") asséchée.");
@@ -172,6 +307,15 @@ public class GameController {
     private void passerAuJoueurSuivant() {
         joueurActuelIndex = (joueurActuelIndex + 1) % joueurs.size();
         actionsRestantes = 3;
+        modeAssechement = false;
+        playerController.setSpecialActionActive(false);
+
+        // Reset any player-specific state
+        Joueur nextJoueur = joueurs.get(joueurActuelIndex);
+        if (nextJoueur instanceof Ingenieur || nextJoueur instanceof Pilote) {
+            nextJoueur.setHasUsedSpecialActionThisTurn(false);
+        }
+
         uiController.updateView(joueurActuelIndex, actionsRestantes, modeAssechement);
     }
 
@@ -199,6 +343,7 @@ public class GameController {
         }
         view.getFinDeTourButton().setEnabled(false);
         view.getAssecherButton().setEnabled(false);
+        view.getSpecialActionButton().setEnabled(false);
     }
 
     public boolean getGameOver() {
@@ -216,5 +361,9 @@ public class GameController {
 
     public Random getRandom() {
         return random;
+    }
+
+    public Joueur getCurrentJoueur() {
+        return joueurs.get(joueurActuelIndex);
     }
 }

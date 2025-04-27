@@ -8,6 +8,7 @@ public class Joueur {
     private int x, y;
     private List<TypeCle> cles;
     private List<TypeArtefact> artefacts;
+    boolean hasUsedSpecialActionThisTurn = false;
 
     public Joueur(String nom, int x, int y) {
         this.nom = nom;
@@ -34,5 +35,28 @@ public class Joueur {
     public void deplacer(int newX, int newY) {
         this.x = newX;
         this.y = newY;
+    }
+
+    // New method to get the folder for player icons
+    public String getIconFolder() {
+        return "cat"; // Default folder
+    }
+
+    // Return the player's type name
+    public String getTypeName() {
+        return this.getClass().getSimpleName();
+    }
+
+    // Add this method to the Joueur base class
+    public boolean hasSpecialAction() {
+        return true; // By default, all players have special actions, but can be overridden
+    }
+
+    public boolean hasUsedSpecialActionThisTurn() {
+        return hasUsedSpecialActionThisTurn;
+    }
+
+    public void setHasUsedSpecialActionThisTurn(boolean hasUsed) {
+        this.hasUsedSpecialActionThisTurn = hasUsed;
     }
 }

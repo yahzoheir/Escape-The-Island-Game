@@ -6,6 +6,7 @@ import java.awt.event.ActionListener;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
+import java.util.ArrayList;
 import javax.imageio.ImageIO;
 import javax.swing.*;
 
@@ -17,6 +18,7 @@ public class GameView extends JPanel {
     private JPanel gridPanel;
     private JButton finDeTourButton;
     private JButton assecherButton;
+    private JButton specialActionsButton;
     private JButton replayButton;
     private JButton menuButton;
     private JPanel gameButtonsPanel;
@@ -24,6 +26,7 @@ public class GameView extends JPanel {
     private JLabel actionsLabel;
     private JTextArea logPanel;
     private JPanel playersPanel;
+    private ArrayList<PlayerUIView> playerPanels = new ArrayList<>();
     private JPanel backgroundPanel;
     private int taille;
 
@@ -114,16 +117,25 @@ public class GameView extends JPanel {
         joueursLabel.setFont(new Font("SansSerif", Font.BOLD, 16));
         joueursLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
 
-        // Now the real players panel without border
-        playersPanel = new JPanel(new GridLayout(1, 2, 10, 0));
+// Update the setup in the constructor
+        playersPanel = new JPanel(new GridLayout(2, 2, 10, 10)); // 2x2 grid for 4 players
         playersPanel.setBackground(new Color(0xc0d470));
         playersPanel.setAlignmentX(Component.CENTER_ALIGNMENT);
 
-        // Add players to the playersPanel
-        player1Panel = new PlayerUIView("Explorateur");
-        player2Panel = new PlayerUIView("Plongeur");
-        playersPanel.add(player1Panel);
-        playersPanel.add(player2Panel);
+// Create player UI views for all players
+        for (int i = 0; i < 4; i++) {
+            String playerType;
+            switch (i) {
+                case 0: playerType = "Explorateur"; break;
+                case 1: playerType = "Ingenieur"; break;
+                case 2: playerType = "Pilote"; break;
+                case 3: playerType = "Plongeur"; break;
+                default: playerType = "Joueur " + (i+1);
+            }
+            PlayerUIView playerPanel = new PlayerUIView(playerType);
+            playerPanels.add(playerPanel);
+            playersPanel.add(playerPanel);
+        }
 
         // Add label and playersPanel into the container
         playersContainer.add(joueursLabel);
@@ -175,12 +187,18 @@ public class GameView extends JPanel {
         assecherButton.setBackground(new Color(135, 206, 250)); // Light blue
         assecherButton.setForeground(Color.BLACK);
 
+        specialActionsButton = new JButton("Action spéciale");
+        specialActionsButton.setFont(regularFont);
+        specialActionsButton.setBackground(new Color(255, 160, 122)); // Light salmon
+        specialActionsButton.setForeground(Color.BLACK);
+
         finDeTourButton = new JButton("Fin de Tour");
         finDeTourButton.setFont(regularFont);
         finDeTourButton.setBackground(new Color(255, 160, 122)); // Light salmon
         finDeTourButton.setForeground(Color.BLACK);
 
         gameButtonsPanel.add(assecherButton);
+        gameButtonsPanel.add(specialActionsButton);
         gameButtonsPanel.add(finDeTourButton);
 
         // ==================== GAME OVER BUTTONS PANEL ====================
@@ -339,18 +357,18 @@ public class GameView extends JPanel {
      * @param playerIndex Index of the current active player (0 or 1)
      */
     public void setActivePlayer(int playerIndex) {
-        player1Panel.setActive(playerIndex == 0);
-        player2Panel.setActive(playerIndex == 1);
+        for (int i = 0; i < playerPanels.size(); i++) {
+            playerPanels.get(i).setActive(i == playerIndex);
+        }
     }
 
     /**
      * Update the displayed keys for each player
-     * @param player1Keys Array of key types for player 1
-     * @param player2Keys Array of key types for player 2
      */
-    public void updatePlayerKeys(String[] player1Keys, String[] player2Keys) {
-        player1Panel.setKeys(player1Keys);
-        player2Panel.setKeys(player2Keys);
+    public void updatePlayerKeys(String[][] playerKeys) {
+        for (int i = 0; i < playerPanels.size() && i < playerKeys.length; i++) {
+            playerPanels.get(i).setKeys(playerKeys[i]);
+        }
     }
 
     /**
@@ -391,14 +409,18 @@ public class GameView extends JPanel {
     /**
      * Sets inventory display with appropriate icons
      */
-    public void setInventory(String player1Keys, String player2Keys, String sharedArtefacts) {
-        // This legacy method will be replaced by the new icon-based methods
-        // Convert emoji strings to arrays of key types
-        String[] p1Keys = convertEmojiToKeyTypes(player1Keys);
-        String[] p2Keys = convertEmojiToKeyTypes(player2Keys);
-        String[] artifacts = convertEmojiToArtifactTypes(sharedArtefacts);
+    public void setInventory(String[] playerKeysArray, String sharedArtefacts) {
+        // Convert emoji strings to arrays of key types for each player
+        String[][] allPlayerKeys = new String[playerKeysArray.length][];
+        for (int i = 0; i < playerKeysArray.length; i++) {
+            allPlayerKeys[i] = convertEmojiToKeyTypes(playerKeysArray[i]);
+        }
 
-        updatePlayerKeys(p1Keys, p2Keys);
+        // Update player keys display
+        updatePlayerKeys(allPlayerKeys);
+
+        // Convert and update artifacts
+        String[] artifacts = convertEmojiToArtifactTypes(sharedArtefacts);
         updateArtifacts(artifacts);
     }
 
@@ -439,5 +461,9 @@ public class GameView extends JPanel {
     public void echo(String message) {
         logPanel.append(message + "\n");
         logPanel.setCaretPosition(logPanel.getDocument().getLength()); // Auto scroll
+    }
+
+    public JButton getSpecialActionButton() {
+        return specialActionsButton;
     }
 }

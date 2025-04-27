@@ -20,27 +20,6 @@ public class PlayerUIView extends JPanel {
     // Map to store key icons
     private static Map<String, ImageIcon> keyIcons = new HashMap<>();
 
-    static {
-        try {
-            // Load player icon
-            playerIcon = new ImageIcon(ImageIO.read(new File("resources/player_idle/cat/icon.png")));
-
-            // Resize player icon
-            Image img = playerIcon.getImage();
-            Image resizedImg = img.getScaledInstance(48, 48, Image.SCALE_SMOOTH);
-            playerIcon = new ImageIcon(resizedImg);
-
-            // Load key icons
-            loadKeyIcons();
-        } catch (Exception e) {
-            System.err.println("Error loading player icon: " + e.getMessage());
-            e.printStackTrace();
-
-            // Create blank icon as fallback
-            playerIcon = new ImageIcon(new BufferedImage(48, 48, BufferedImage.TYPE_INT_ARGB));
-        }
-    }
-
     /**
      * Load key icon images
      */
@@ -84,7 +63,32 @@ public class PlayerUIView extends JPanel {
 
         // Create icon panel with centered icon
         JPanel iconPanel = new JPanel(new BorderLayout());
-        iconLabel = new JLabel(playerIcon, JLabel.CENTER);
+
+        // Select icon based on player type
+        try {
+            String iconPath;
+            if (playerName.equals("Explorateur")) {
+                iconPath = "resources/player_idle/cat/icon.png";
+            } else if (playerName.equals("Plongeur")) {
+                iconPath = "resources/player_idle/fox/icon.png";
+            } else if (playerName.equals("Ingenieur")) {
+                iconPath = "resources/player_idle/raccoon/icon.png";
+            } else if (playerName.equals("Pilote")) {
+                iconPath = "resources/player_idle/bird/icon.png";
+            } else {
+                iconPath = "resources/player_idle/cat/icon.png"; // Default
+            }
+
+            Image img = ImageIO.read(new File(iconPath));
+            Image resizedImg = img.getScaledInstance(48, 48, Image.SCALE_SMOOTH);
+            ImageIcon playerTypeIcon = new ImageIcon(resizedImg);
+            iconLabel = new JLabel(playerTypeIcon, JLabel.CENTER);
+        } catch (Exception e) {
+            System.err.println("Error loading player type icon: " + e.getMessage());
+            e.printStackTrace();
+            iconLabel = new JLabel(playerIcon, JLabel.CENTER);
+        }
+
         iconPanel.setBackground(null);
         iconPanel.add(iconLabel, BorderLayout.CENTER);
 
@@ -135,7 +139,7 @@ public class PlayerUIView extends JPanel {
 
         if (keys.length == 0) {
             JLabel noKeysLabel = new JLabel("Aucune");
-            noKeysLabel.setPreferredSize(new Dimension(noKeysLabel.getPreferredSize().width, 24)); // same size as an icon
+                noKeysLabel.setPreferredSize(new Dimension(noKeysLabel.getPreferredSize().width, 24)); // same size as an icon
             noKeysLabel.setHorizontalAlignment(JLabel.CENTER);
             noKeysLabel.setVerticalAlignment(JLabel.CENTER);
             iconsPanel.add(noKeysLabel);

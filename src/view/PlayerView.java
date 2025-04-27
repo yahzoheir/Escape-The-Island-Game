@@ -19,8 +19,19 @@ public class PlayerView {
     public PlayerView(Joueur joueur) {
         this.joueur = joueur;
         try {
-            // Load images based on player index to have different sprites
-            String playerFolder = joueur.getNom().equals("Explorateur") ? "cat" : "cat";
+            // Load images based on player type
+            String playerFolder;
+            if (joueur.getNom().equals("Explorateur")) {
+                playerFolder = "cat";
+            } else if (joueur.getNom().equals("Plongeur")) {
+                playerFolder = "fox";
+            } else if (joueur.getNom().equals("Ingenieur")) {
+                playerFolder = "raccoon";
+            } else if (joueur.getNom().equals("Pilote")) {
+                playerFolder = "bird";
+            } else {
+                playerFolder = "cat"; // Default
+            }
 
             this.idleFrames = new Image[] {
                     ImageIO.read(new File("resources/player_idle/" + playerFolder + "/idle_1.png")),
