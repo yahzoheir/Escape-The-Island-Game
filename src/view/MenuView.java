@@ -23,19 +23,12 @@ public class MenuView extends JPanel {
         setBackground(new Color(0xc0d470));
         setLayout(new BorderLayout());
 
-        // Try to load the logo image
-        try {
-            logoImage = ImageIO.read(new File("resources/images/logo.png"));
-        } catch (IOException e) {
-            System.err.println("Error loading logo image: " + e.getMessage());
-            // Create a placeholder if the image can't be loaded
-            logoImage = new BufferedImage(400, 200, BufferedImage.TYPE_INT_ARGB);
-            Graphics g = logoImage.getGraphics();
-            g.setColor(Color.WHITE);
-            g.setFont(new Font("Arial", Font.BOLD, 36));
-            g.drawString("L'Île Interdite", 50, 100);
-            g.dispose();
-        }
+        logoImage = new BufferedImage(400, 200, BufferedImage.TYPE_INT_ARGB);
+        Graphics g = logoImage.getGraphics();
+        g.setColor(Color.WHITE);
+        g.setFont(new Font("Arial", Font.BOLD, 36));
+        g.drawString("L'Île Interdite", 50, 100);
+        g.dispose();
 
         // Create a panel with a custom paintComponent to display the logo
         logoPanel = new JPanel() {

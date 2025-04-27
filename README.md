@@ -1,4 +1,4 @@
-# L'Île Interdite - Version Numérique
+# L'Île Interdite
 
 
 ## Description
@@ -8,11 +8,11 @@ L'Île Interdite est une adaptation numérique du jeu de plateau coopératif du 
 
 ## Fonctionnalités Principales
 - **Mouvement des joueurs** : Déplacement sur l'île avec des capacités spéciales selon le type de joueur
+- **Actions Spéciales** : Chaque joueur dispose d'actions spéciales passives ou actives qu'il peut déclencher à chaque tour
 - **Gestion de l'eau** : Assèchement des zones inondées pour maintenir l'île accessible
 - **Collecte d'artefacts** : Récupération des artefacts nécessitant 4 clés du même élément
 - **Échange de clés** : Transfert de clés entre joueurs présents sur la même case
 - **Gestion du niveau d'eau** : Augmentation progressive du niveau d'eau menaçant l'île
-- **Événements aléatoires** : Éléments imprévisibles ajoutant du défi au jeu
 
 ## Prérequis
 - Java 17 ou supérieur
@@ -33,6 +33,7 @@ Le projet suit une architecture MVC (Modèle-Vue-Contrôleur) :
 
 - **Modèle** (`src/model/`) :
   - `Joueur.java` : Gestion des joueurs et de leurs attributs
+  - `Explorateur.java`, `Ingenieur.java`, `Pilote.java`, `Plongeur.java` :  Gestion des types de joueur
   - `Tuile.java` : Représentation des cases de l'île
   - `TypeCle.java` et `TypeArtefact.java` : Énumérations des types de clés et d'artefacts
 
@@ -46,6 +47,10 @@ Le projet suit une architecture MVC (Modèle-Vue-Contrôleur) :
   - `GameController.java` : Gestion du déroulement du jeu
   - `GameStateController.java` : Vérification des conditions de victoire/défaite
   - `UIController.java` : Liaison entre l'interface et la logique
+
+## Diagramme de classes
+![Diagramme de classes](./diagramme_classes.jpg)
+
 
 ## Règles du Jeu
 1. **Tour d'un joueur** :
