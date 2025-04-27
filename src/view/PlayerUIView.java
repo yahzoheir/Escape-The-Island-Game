@@ -147,7 +147,7 @@ public class PlayerUIView extends JPanel {
 
         if (keys.length == 0) {
             JLabel noKeysLabel = new JLabel("Aucune");
-            noKeysLabel.setPreferredSize(new Dimension(noKeysLabel.getPreferredSize().width, 24)); // same size as an icon
+            noKeysLabel.setPreferredSize(new Dimension(noKeysLabel.getPreferredSize().width, 96)); // same size as an icon
             noKeysLabel.setHorizontalAlignment(JLabel.RIGHT);
             noKeysLabel.setVerticalAlignment(JLabel.CENTER);
             iconsPanel.add(noKeysLabel);
@@ -157,6 +157,7 @@ public class PlayerUIView extends JPanel {
                 ImageIcon keyIcon = keyIcons.get(keyType);
                 if (keyIcon != null) {
                     JPanel keyContainer = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
+                    keyContainer.setSize(keyContainer.getWidth(), 96);
                     keyContainer.setBackground(null);
                     
                     JLabel keyLabel = new JLabel(keyIcon);
