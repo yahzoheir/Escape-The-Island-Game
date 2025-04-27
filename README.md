@@ -1,11 +1,10 @@
 # L'Île Interdite - Version Numérique
 
-![Logo du jeu](docs/logo.png)
 
 ## Description
 L'Île Interdite est une adaptation numérique du jeu de plateau coopératif du même nom. Dans cette version, les joueurs doivent collaborer pour récupérer quatre artefacts avant que l'île ne soit complètement submergée. Le jeu combine stratégie, coopération et gestion des ressources dans un environnement dynamique où chaque décision compte.
 
-![Interface du jeu](docs/game_screenshot.png)
+![Interface du jeu]
 
 ## Fonctionnalités Principales
 - **Mouvement des joueurs** : Déplacement sur l'île avec des capacités spéciales selon le type de joueur
