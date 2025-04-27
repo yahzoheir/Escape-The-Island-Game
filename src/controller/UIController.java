@@ -1,4 +1,3 @@
-// 5. UIUpdater class (UIUpdater.java)
 package controller;
 
 import model.Grille;
@@ -53,10 +52,6 @@ public class UIController {
                     // Update the tile view (it will handle its own appearance)
                     tuileView.updateView();
 
-                    // Add player indicators if they're on this tile
-                    boolean player1Here = (joueurs.get(0).getX() == i && joueurs.get(0).getY() == j);
-                    boolean player2Here = (joueurs.get(1).getX() == i && joueurs.get(1).getY() == j);
-
                     // Highlight tiles that are valid moves for the current player
                     if (modeAssechement) {
                         if (playerController.estAssechementValide(joueurActuel, i, j)) {
@@ -67,18 +62,19 @@ public class UIController {
                             view.highlightTuile(i, j, true);
                         }
                     }
-
                 }
             }
         }
 
-        view.setJoueurLabel(joueurActuel.getNom());
+        // Update player info
+        //view.setJoueurLabel(joueurActuel.getNom());
         view.setActionsLabel(actionsRestantes);
+        view.setActivePlayer(joueurActuelIndex);
 
-        // Build inventory strings
+        // Update inventory display
         updateInventoryDisplay();
 
-        // Update player positions
+        // Update player positions on the grid
         updatePlayerPositions();
 
         // Update the grid
@@ -86,6 +82,63 @@ public class UIController {
     }
 
     private void updateInventoryDisplay() {
+        // Convert player keys to string arrays for the new UI
+        String[] player1Keys = getPlayerKeyTypes(joueurs.get(0));
+        String[] player2Keys = getPlayerKeyTypes(joueurs.get(1));
+
+        // Get collected artifacts as a string array
+        String[] collectedArtifacts = getCollectedArtifactTypes();
+
+        // Update the UI
+        view.updatePlayerKeys(player1Keys, player2Keys);
+        view.updateArtifacts(collectedArtifacts);
+
+        // Also update the legacy inventory method to maintain compatibility
+        updateLegacyInventoryDisplay();
+    }
+
+    /**
+     * Get an array of key types a player has
+     */
+    private String[] getPlayerKeyTypes(Joueur joueur) {
+        List<String> keyTypes = new ArrayList<>();
+
+        for (TypeCle cle : TypeCle.values()) {
+            if (joueur.getCles().contains(cle)) {
+                keyTypes.add(cle.name());
+            }
+        }
+
+        return keyTypes.toArray(new String[0]);
+    }
+
+    /**
+     * Get an array of collected artifact types
+     */
+    private String[] getCollectedArtifactTypes() {
+        List<String> artifactTypes = new ArrayList<>();
+
+        for (TypeArtefact artefact : TypeArtefact.values()) {
+            boolean artefactCollected = false;
+            for (Joueur joueur : joueurs) {
+                if (joueur.getArtefacts().contains(artefact)) {
+                    artefactCollected = true;
+                    break;
+                }
+            }
+
+            if (artefactCollected) {
+                artifactTypes.add(artefact.name());
+            }
+        }
+
+        return artifactTypes.toArray(new String[0]);
+    }
+
+    /**
+     * Update the legacy inventory display method (to maintain compatibility)
+     */
+    private void updateLegacyInventoryDisplay() {
         StringBuilder player1Keys = new StringBuilder();
         StringBuilder player2Keys = new StringBuilder();
         StringBuilder sharedArtefacts = new StringBuilder();
@@ -170,9 +223,4 @@ public class UIController {
             }
         }
     }
-
-    // Helper method to set players on a TuileView
-//    private void setPlayersOnTuileView(TuileView tuileView, String players) {
-//        tuileView.setPlayers(players);
-//    }
 }

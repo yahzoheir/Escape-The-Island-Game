@@ -1,4 +1,172 @@
 package view;
 
-public class PlayerUIView {
+import javax.imageio.ImageIO;
+import javax.swing.*;
+import java.awt.*;
+import java.awt.image.BufferedImage;
+import java.io.File;
+import java.util.HashMap;
+import java.util.Map;
+
+public class PlayerUIView extends JPanel {
+    private JLabel nameLabel;
+    private JLabel iconLabel;
+    private JPanel keysPanel;
+    private boolean isActive;
+
+    // Player icon
+    private static ImageIcon playerIcon;
+
+    // Map to store key icons
+    private static Map<String, ImageIcon> keyIcons = new HashMap<>();
+
+    static {
+        try {
+            // Load player icon
+            playerIcon = new ImageIcon(ImageIO.read(new File("resources/player_idle/cat/icon.png")));
+
+            // Resize player icon
+            Image img = playerIcon.getImage();
+            Image resizedImg = img.getScaledInstance(48, 48, Image.SCALE_SMOOTH);
+            playerIcon = new ImageIcon(resizedImg);
+
+            // Load key icons
+            loadKeyIcons();
+        } catch (Exception e) {
+            System.err.println("Error loading player icon: " + e.getMessage());
+            e.printStackTrace();
+
+            // Create blank icon as fallback
+            playerIcon = new ImageIcon(new BufferedImage(48, 48, BufferedImage.TYPE_INT_ARGB));
+        }
+    }
+
+    /**
+     * Load key icon images
+     */
+    private static void loadKeyIcons() {
+        try {
+            // Load key icons
+            ImageIcon airIcon = new ImageIcon(ImageIO.read(new File("resources/images/air_icon.png")));
+            ImageIcon waterIcon = new ImageIcon(ImageIO.read(new File("resources/images/water_icon.png")));
+            ImageIcon fireIcon = new ImageIcon(ImageIO.read(new File("resources/images/fire_icon.png")));
+            ImageIcon earthIcon = new ImageIcon(ImageIO.read(new File("resources/images/earth_icon.png")));
+
+            // Resize key icons
+            int iconSize = 24;
+            airIcon = resizeIcon(airIcon, iconSize, iconSize);
+            waterIcon = resizeIcon(waterIcon, iconSize, iconSize);
+            fireIcon = resizeIcon(fireIcon, iconSize, iconSize);
+            earthIcon = resizeIcon(earthIcon, iconSize, iconSize);
+
+            // Add to map
+            keyIcons.put("AIR", airIcon);
+            keyIcons.put("EAU", waterIcon);
+            keyIcons.put("FEU", fireIcon);
+            keyIcons.put("TERRE", earthIcon);
+        } catch (Exception e) {
+            System.err.println("Error loading key icons: " + e.getMessage());
+            e.printStackTrace();
+        }
+    }
+
+    /**
+     * Resize an icon to the specified dimensions
+     */
+    private static ImageIcon resizeIcon(ImageIcon icon, int width, int height) {
+        Image img = icon.getImage();
+        Image resizedImage = img.getScaledInstance(width, height, Image.SCALE_SMOOTH);
+        return new ImageIcon(resizedImage);
+    }
+
+    public PlayerUIView(String playerName) {
+        setLayout(new BorderLayout(5, 5));
+
+        // Create icon panel with centered icon
+        JPanel iconPanel = new JPanel(new BorderLayout());
+        iconLabel = new JLabel(playerIcon, JLabel.CENTER);
+        iconPanel.setBackground(null);
+        iconPanel.add(iconLabel, BorderLayout.CENTER);
+
+        // Create name label
+        nameLabel = new JLabel(playerName, JLabel.CENTER);
+        nameLabel.setFont(new Font("Dialog", Font.BOLD, 14));
+
+        // Create keys panel
+        keysPanel = new JPanel();
+        keysPanel.setLayout(new BoxLayout(keysPanel, BoxLayout.Y_AXIS));  // Stack label and icons vertically
+        keysPanel.setBackground(null);
+
+        // "Clés :" label
+        JLabel keysTitleLabel = new JLabel("Clés :");
+        keysTitleLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
+        keysPanel.add(keysTitleLabel);
+
+        // Panel for the icons
+        JPanel iconsPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 5, 0));
+        iconsPanel.setBackground(null);
+
+        // If no keys, show "Aucune"
+        iconsPanel.add(new JLabel("Aucune"));
+
+        // Add icons panel under the "Clés :" label
+        keysPanel.add(iconsPanel);
+
+        // Add components to panel
+        add(iconPanel, BorderLayout.CENTER);
+        add(nameLabel, BorderLayout.NORTH);
+        add(keysPanel, BorderLayout.SOUTH);
+
+        // Set default background
+        setBackground(new Color(0xc0d470));
+    }
+
+    /**
+     * Update the keys display with icons
+     * @param keys Array of key types this player has
+     */
+    public void setKeys(String[] keys) {
+        // keysPanel has 2 components:
+        // - 0: the "Clés :" label
+        // - 1: the icons panel
+
+        JPanel iconsPanel = (JPanel) keysPanel.getComponent(1);
+        iconsPanel.removeAll();
+
+        if (keys.length == 0) {
+            JLabel noKeysLabel = new JLabel("Aucune");
+            noKeysLabel.setPreferredSize(new Dimension(noKeysLabel.getPreferredSize().width, 24)); // same size as an icon
+            noKeysLabel.setHorizontalAlignment(JLabel.CENTER);
+            noKeysLabel.setVerticalAlignment(JLabel.CENTER);
+            iconsPanel.add(noKeysLabel);
+        } else {
+            for (String keyType : keys) {
+                ImageIcon keyIcon = keyIcons.get(keyType);
+                if (keyIcon != null) {
+                    JLabel keyLabel = new JLabel(keyIcon);
+                    keyLabel.setToolTipText("Clé: " + keyType);
+                    iconsPanel.add(keyLabel);
+                }
+            }
+        }
+
+        keysPanel.revalidate();
+        keysPanel.repaint();
+    }
+
+
+    /**
+     * Set whether this player is active
+     */
+    public void setActive(boolean active) {
+        isActive = active;
+
+        if (active) {
+            setBackground(new Color(0x78a158)); // Light yellow
+        } else {
+            setBackground(new Color(0xc0d470)); // Light gray
+        }
+
+        repaint();
+    }
 }
