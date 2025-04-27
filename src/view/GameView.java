@@ -9,7 +9,7 @@ import java.io.IOException;
 import javax.imageio.ImageIO;
 import javax.swing.*;
 
-public class GameView extends JFrame {
+public class GameView extends JPanel {
     // Static constant for tile size - changed from 128 to 96
     public static final int TILE_SIZE = 96;
 
@@ -17,7 +17,10 @@ public class GameView extends JFrame {
     private JPanel gridPanel;
     private JButton finDeTourButton;
     private JButton assecherButton;
-    //private JLabel joueurLabel;
+    private JButton replayButton;
+    private JButton menuButton;
+    private JPanel gameButtonsPanel;
+    private JPanel gameOverButtonsPanel;
     private JLabel actionsLabel;
     private JTextArea logPanel;
     private JPanel playersPanel;
@@ -42,7 +45,6 @@ public class GameView extends JFrame {
 
     public GameView(int taille) {
         this.taille = taille;
-        setTitle("L'Île Interdite");
 
         int gridSize = taille * TILE_SIZE;
         int margin = 20;
@@ -51,10 +53,8 @@ public class GameView extends JFrame {
         int windowHeight = gridSize + margin * 4;
 
         setSize(windowWidth, windowHeight);
-        setResizable(false);
-        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLayout(null);
-        getContentPane().setBackground(new Color(0xc0d470));
+        setBackground(new Color(0xc0d470));
 
         // Load icons for keys and artifacts
         loadIcons();
@@ -94,7 +94,7 @@ public class GameView extends JFrame {
         gridPanel.setBounds(margin, margin, gridSize, gridSize);
         add(gridPanel);
 
-        getContentPane().setComponentZOrder(backgroundPanel, getContentPane().getComponentCount() - 1);
+        setComponentZOrder(backgroundPanel, getComponentCount() - 1);
 
         // INFO PANEL
         JPanel mainInfoPanel = new JPanel();
@@ -165,10 +165,10 @@ public class GameView extends JFrame {
         artifactsLabel.setFont(regularFont);
         artifactsPanel.add(artifactsLabel);
 
-        // ==================== BUTTONS PANEL ====================
-        JPanel buttonsPanel = new JPanel(new GridLayout(2, 1, 0, 10));
-        buttonsPanel.setBackground(null);
-        buttonsPanel.setBorder(BorderFactory.createEmptyBorder(10, 20, 10, 20));
+        // ==================== GAME BUTTONS PANEL ====================
+        gameButtonsPanel = new JPanel(new GridLayout(2, 1, 0, 10));
+        gameButtonsPanel.setBackground(null);
+        gameButtonsPanel.setBorder(BorderFactory.createEmptyBorder(10, 20, 10, 20));
 
         assecherButton = new JButton("Assécher");
         assecherButton.setFont(regularFont);
@@ -180,8 +180,29 @@ public class GameView extends JFrame {
         finDeTourButton.setBackground(new Color(255, 160, 122)); // Light salmon
         finDeTourButton.setForeground(Color.BLACK);
 
-        buttonsPanel.add(assecherButton);
-        buttonsPanel.add(finDeTourButton);
+        gameButtonsPanel.add(assecherButton);
+        gameButtonsPanel.add(finDeTourButton);
+
+        // ==================== GAME OVER BUTTONS PANEL ====================
+        gameOverButtonsPanel = new JPanel(new GridLayout(2, 1, 0, 10));
+        gameOverButtonsPanel.setBackground(null);
+        gameOverButtonsPanel.setBorder(BorderFactory.createEmptyBorder(10, 20, 10, 20));
+
+        replayButton = new JButton("Rejouer");
+        replayButton.setFont(regularFont);
+        replayButton.setBackground(new Color(135, 206, 250)); // Light blue
+        replayButton.setForeground(Color.BLACK);
+
+        menuButton = new JButton("Menu Principal");
+        menuButton.setFont(regularFont);
+        menuButton.setBackground(new Color(255, 160, 122)); // Light salmon
+        menuButton.setForeground(Color.BLACK);
+
+        gameOverButtonsPanel.add(replayButton);
+        gameOverButtonsPanel.add(menuButton);
+
+        // Initially hide the game over buttons
+        gameOverButtonsPanel.setVisible(false);
 
         // Add all components to the main info panel
         mainInfoPanel.add(playersContainer);
@@ -192,8 +213,17 @@ public class GameView extends JFrame {
         mainInfoPanel.add(Box.createRigidArea(new Dimension(0, 10)));
         mainInfoPanel.add(artifactsPanel);
         mainInfoPanel.add(Box.createRigidArea(new Dimension(0, 10)));
-        mainInfoPanel.add(buttonsPanel);
+        mainInfoPanel.add(gameButtonsPanel);
+        mainInfoPanel.add(gameOverButtonsPanel);  // Add the game over buttons panel
         mainInfoPanel.setBackground(new Color(0xc0d470));
+    }
+
+    /**
+     * Show game over buttons and hide game buttons
+     */
+    public void showGameOverButtons() {
+        gameButtonsPanel.setVisible(false);
+        gameOverButtonsPanel.setVisible(true);
     }
 
     /**
@@ -292,9 +322,13 @@ public class GameView extends JFrame {
         return assecherButton;
     }
 
-//    public void setJoueurLabel(String nom) {
-//        joueurLabel.setText("Joueur : " + nom);
-//    }
+    public JButton getReplayButton() {
+        return replayButton;
+    }
+
+    public JButton getMenuButton() {
+        return menuButton;
+    }
 
     public void setActionsLabel(int actions) {
         actionsLabel.setText("Actions restantes : " + actions);

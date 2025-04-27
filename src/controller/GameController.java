@@ -1,9 +1,11 @@
-// 1. Main GameController class (GameController.java)
 package controller;
 
 import model.Grille;
 import model.Joueur;
 import view.GameView;
+import view.MainView;
+import view.MainView;
+import view.MenuView;
 
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
@@ -20,6 +22,7 @@ public class GameController {
     private boolean modeAssechement;
     private Random random;
     private boolean gameOver;
+    private MainView mainFrame;
 
     // Components for different responsibilities
     private TileInitializer tileInitializer;
@@ -27,7 +30,8 @@ public class GameController {
     private GameStateController gameStateController;
     private UIController uiController;
 
-    public GameController(int taille) {
+    public GameController(int taille, MainView mainFrame) {
+        this.mainFrame = mainFrame;
         grille = new Grille(taille);
         joueurs = new ArrayList<>();
         view = new GameView(taille);
@@ -57,7 +61,9 @@ public class GameController {
         setupEventListeners();
 
         uiController.updateView(joueurActuelIndex, actionsRestantes, modeAssechement);
-        view.setVisible(true);
+
+        // Show the game in the main application frame
+        mainFrame.showGame(view);
     }
 
     private void setupEventListeners() {
@@ -112,8 +118,27 @@ public class GameController {
                 uiController.updateView(joueurActuelIndex, actionsRestantes, modeAssechement);
             }
         });
+
+        // Replay button listener
+        view.getReplayButton().addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                // Start a new game
+                new GameController(grille.getTaille(), mainFrame);
+            }
+        });
+
+        // Menu button listener
+        view.getMenuButton().addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                // Show the menu view
+                mainFrame.showMenu();
+            }
+        });
     }
 
+    // The rest of the GameController methods remain the same...
     private void handleTileClick(int x, int y) {
         Joueur joueurActuel = joueurs.get(joueurActuelIndex);
 
@@ -154,6 +179,9 @@ public class GameController {
         this.gameOver = gameOver;
         if (gameOver) {
             disableGame();
+
+            // Show the game over buttons and hide the game buttons
+            view.showGameOverButtons();
         }
 
         view.revalidate();
