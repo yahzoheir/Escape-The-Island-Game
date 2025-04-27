@@ -93,7 +93,7 @@ public class TuileView extends JLayeredPane {
         // Player Panel (above content)
         playerPanel = new JPanel();
         playerPanel.setOpaque(false);
-        playerPanel.setLayout(new GridLayout(1, 0, 5, 0));
+        playerPanel.setLayout(new GridLayout(2, 0, 5, 0));
         playerPanel.setBounds(0, 0, size, size);
         add(playerPanel, Integer.valueOf(2)); // Player panel layer
 

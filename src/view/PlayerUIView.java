@@ -21,7 +21,7 @@ public class PlayerUIView extends JPanel {
     private static Map<String, ImageIcon> keyIcons = new HashMap<>();
 
     /**
-     * Load key icon images
+     * Load key icons images
      */
     private static void loadKeyIcons() {
         try {
@@ -59,12 +59,24 @@ public class PlayerUIView extends JPanel {
     }
 
     public PlayerUIView(String playerName) {
+        // Load key icons if not already loaded
+        if (keyIcons.isEmpty()) {
+            loadKeyIcons();
+        }
+
+        // Use BorderLayout for the main panel
         setLayout(new BorderLayout(5, 5));
 
-        // Create icon panel with centered icon
-        JPanel iconPanel = new JPanel(new BorderLayout());
+        // Create name label at the top
+        nameLabel = new JLabel(playerName, JLabel.CENTER);
+        nameLabel.setFont(new Font("Dialog", Font.BOLD, 14));
+        add(nameLabel, BorderLayout.NORTH);
 
-        // Select icon based on player type
+        // Create a panel for the icon and keys side by side
+        JPanel contentPanel = new JPanel(new BorderLayout(10, 0));
+        contentPanel.setBackground(null);
+
+        // Add the player icon on the left
         try {
             String iconPath;
             if (playerName.equals("Explorateur")) {
@@ -89,37 +101,34 @@ public class PlayerUIView extends JPanel {
             iconLabel = new JLabel(playerIcon, JLabel.CENTER);
         }
 
+        JPanel iconPanel = new JPanel(new BorderLayout());
         iconPanel.setBackground(null);
         iconPanel.add(iconLabel, BorderLayout.CENTER);
+        contentPanel.add(iconPanel, BorderLayout.WEST);
 
-        // Create name label
-        nameLabel = new JLabel(playerName, JLabel.CENTER);
-        nameLabel.setFont(new Font("Dialog", Font.BOLD, 14));
-
-        // Create keys panel
+        // Create keys panel on the right side
         keysPanel = new JPanel();
-        keysPanel.setLayout(new BoxLayout(keysPanel, BoxLayout.Y_AXIS));  // Stack label and icons vertically
+        keysPanel.setLayout(new BoxLayout(keysPanel, BoxLayout.Y_AXIS));
         keysPanel.setBackground(null);
 
-        // "Clés :" label
-        JLabel keysTitleLabel = new JLabel("Clés :");
-        keysTitleLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
+        // "Clés:" label
+        JLabel keysTitleLabel = new JLabel("Clés:");
+        keysTitleLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
         keysPanel.add(keysTitleLabel);
 
-        // Panel for the icons
-        JPanel iconsPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 5, 0));
+        // Panel for the key icons
+        JPanel iconsPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 5, 0));
         iconsPanel.setBackground(null);
 
         // If no keys, show "Aucune"
         iconsPanel.add(new JLabel("Aucune"));
 
-        // Add icons panel under the "Clés :" label
+        // Add icons panel under the "Clés:" label
         keysPanel.add(iconsPanel);
+        contentPanel.add(keysPanel, BorderLayout.CENTER);
 
-        // Add components to panel
-        add(iconPanel, BorderLayout.CENTER);
-        add(nameLabel, BorderLayout.NORTH);
-        add(keysPanel, BorderLayout.SOUTH);
+        // Add the content panel to the main panel
+        add(contentPanel, BorderLayout.CENTER);
 
         // Set default background
         setBackground(new Color(0xc0d470));
@@ -131,7 +140,7 @@ public class PlayerUIView extends JPanel {
      */
     public void setKeys(String[] keys) {
         // keysPanel has 2 components:
-        // - 0: the "Clés :" label
+        // - 0: the "Clés:" label
         // - 1: the icons panel
 
         JPanel iconsPanel = (JPanel) keysPanel.getComponent(1);
@@ -139,8 +148,8 @@ public class PlayerUIView extends JPanel {
 
         if (keys.length == 0) {
             JLabel noKeysLabel = new JLabel("Aucune");
-                noKeysLabel.setPreferredSize(new Dimension(noKeysLabel.getPreferredSize().width, 24)); // same size as an icon
-            noKeysLabel.setHorizontalAlignment(JLabel.CENTER);
+            noKeysLabel.setPreferredSize(new Dimension(noKeysLabel.getPreferredSize().width, 24)); // same size as an icon
+            noKeysLabel.setHorizontalAlignment(JLabel.RIGHT);
             noKeysLabel.setVerticalAlignment(JLabel.CENTER);
             iconsPanel.add(noKeysLabel);
         } else {
@@ -158,7 +167,6 @@ public class PlayerUIView extends JPanel {
         keysPanel.repaint();
     }
 
-
     /**
      * Set whether this player is active
      */
@@ -166,9 +174,9 @@ public class PlayerUIView extends JPanel {
         isActive = active;
 
         if (active) {
-            setBackground(new Color(0x78a158)); // Light yellow
+            setBackground(new Color(0x78a158)); // Light green when active
         } else {
-            setBackground(new Color(0xc0d470)); // Light gray
+            setBackground(new Color(0xc0d470)); // Default background
         }
 
         repaint();
