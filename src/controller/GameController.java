@@ -316,6 +316,7 @@ public class GameController {
             nextJoueur.setHasUsedSpecialActionThisTurn(false);
         }
 
+        gameStateController.verifierRecuperationArtefact(nextJoueur);
         uiController.updateView(joueurActuelIndex, actionsRestantes, modeAssechement);
     }
 
