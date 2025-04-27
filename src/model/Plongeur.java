@@ -8,7 +8,7 @@ public class Plongeur extends Joueur {
 
     @Override
     public boolean hasSpecialAction() {
-        return false; // Plongeur has passive special action
+        return false; // Le plongeur a une action spéciale passive
     }
 
     @Override

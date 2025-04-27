@@ -19,10 +19,10 @@ public class MenuView extends JPanel {
     public MenuView(MainView mainFrame) {
         this.mainFrame = mainFrame;
 
-        // Set the background color
         setBackground(new Color(0xc0d470));
         setLayout(new BorderLayout());
 
+        // Logo
         logoImage = new BufferedImage(400, 200, BufferedImage.TYPE_INT_ARGB);
         Graphics g = logoImage.getGraphics();
         g.setColor(Color.WHITE);
@@ -30,7 +30,6 @@ public class MenuView extends JPanel {
         g.drawString("L'Île Interdite", 50, 100);
         g.dispose();
 
-        // Create a panel with a custom paintComponent to display the logo
         logoPanel = new JPanel() {
             @Override
             protected void paintComponent(Graphics g) {
@@ -44,7 +43,7 @@ public class MenuView extends JPanel {
         logoPanel.setPreferredSize(new Dimension(600, 300));
         logoPanel.setBackground(new Color(0xc0d470));
 
-        // Create the buttons
+        // Boutons
         playButton = new JButton("Jouer");
         playButton.setFont(new Font("SansSerif", Font.BOLD, 20));
         playButton.setPreferredSize(new Dimension(200, 60));
@@ -55,18 +54,16 @@ public class MenuView extends JPanel {
         exitButton.setPreferredSize(new Dimension(200, 60));
         exitButton.setBackground(new Color(255, 160, 122));
 
-        // Create a panel for the buttons
         JPanel buttonPanel = new JPanel();
         buttonPanel.setLayout(new FlowLayout(FlowLayout.CENTER, 50, 20));
         buttonPanel.add(playButton);
         buttonPanel.add(exitButton);
         buttonPanel.setBackground(new Color(0xc0d470));
 
-        // Add components to the panel
         add(logoPanel, BorderLayout.CENTER);
         add(buttonPanel, BorderLayout.SOUTH);
 
-        // Add action listeners
+        // Ajout d'ActionListeners
         exitButton.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {

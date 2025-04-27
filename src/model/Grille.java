@@ -14,14 +14,14 @@ public class Grille {
         this.random = new Random();
         tuiles = new Tuile[taille][taille];
         
-        // Initialize all tiles as normal
+        // Initialisation des tuiles
         for (int i = 0; i < taille; i++) {
             for (int j = 0; j < taille; j++) {
                 tuiles[i][j] = new Tuile("Tuile " + i + "," + j);
             }
         }
 
-        // Place special tiles
+        // Placement des tuiles spéciales
         placeSpecialTiles();
     }
 
@@ -33,16 +33,17 @@ public class Grille {
             }
         }
 
-        // Place HELICOPTERE
+        // Placement de l'Helicoptere
         placeSpecialTile(availablePositions, Tuile.TypeTuileSpeciale.HELICOPTERE);
         
-        // Place element tiles
+        // Placement des artéfacts
         placeSpecialTile(availablePositions, Tuile.TypeTuileSpeciale.AIR);
         placeSpecialTile(availablePositions, Tuile.TypeTuileSpeciale.EAU);
         placeSpecialTile(availablePositions, Tuile.TypeTuileSpeciale.FEU);
         placeSpecialTile(availablePositions, Tuile.TypeTuileSpeciale.TERRE);
     }
 
+    // Fonction auxiliaire de placement des tuiles spéciales
     private void placeSpecialTile(List<int[]> availablePositions, Tuile.TypeTuileSpeciale type) {
         if (!availablePositions.isEmpty()) {
             int index = random.nextInt(availablePositions.size());
@@ -51,9 +52,14 @@ public class Grille {
         }
     }
 
+    // Getters
     public Tuile getTuile(int x, int y) { return tuiles[x][y]; }
     public Tuile[][] getTuiles() { return tuiles; }
+    public int getTaille() {
+        return taille;
+    }
 
+    // Legacy : Gestion de l'inondation
     public void inonderTroisTuiles() {
         List<Tuile> tuilesDisponibles = new ArrayList<>();
         for (int i = 0; i < taille; i++) {
@@ -64,16 +70,10 @@ public class Grille {
             }
         }
 
-        
-
         for (int i = 0; i < 3 && !tuilesDisponibles.isEmpty(); i++) {
             int index = random.nextInt(tuilesDisponibles.size());
             tuilesDisponibles.get(index).inonder();
             tuilesDisponibles.remove(index);
         }
-    }
-
-    public int getTaille() {
-        return taille;
     }
 }

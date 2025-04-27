@@ -23,20 +23,20 @@ public class UIController {
         this.view = view;
         this.grille = grille;
         this.joueurs = joueurs;
-        this.playerController = new PlayerController(null, grille); // Just for validation methods
+        this.playerController = new PlayerController(null, grille);
 
-        // Create player views
+        // Création des vues des joueurs
         for (Joueur joueur : joueurs) {
             playerViews.add(new PlayerView(joueur));
         }
     }
 
     public void updateView(int joueurActuelIndex, int actionsRestantes, boolean modeAssechement) {
-        // Update button states
+        // M.à.j. des boutons
         view.getAssecherButton().setEnabled(actionsRestantes > 0);
         view.getDonnerCleButton().setEnabled(actionsRestantes > 0);
 
-        // Clear all highlights first
+        // Nettoyage des highlights
         for (int i = 0; i < grille.getTaille(); i++) {
             for (int j = 0; j < grille.getTaille(); j++) {
                 view.highlightTuile(i, j, false);
@@ -46,23 +46,20 @@ public class UIController {
         Joueur joueurActuel = joueurs.get(joueurActuelIndex);
         view.getSpecialActionButton().setEnabled(joueurActuel.hasSpecialAction() && actionsRestantes > 0);
 
-        // Update all tile views
+        // M.à.j des vues des tuiles
         for (int i = 0; i < grille.getTaille(); i++) {
             for (int j = 0; j < grille.getTaille(); j++) {
                 TuileView tuileView = view.getTuileView(i, j);
                 if (tuileView != null) {
-                    // Update the tile view (it will handle its own appearance)
                     tuileView.updateView();
 
-                    // Highlight tiles that are valid moves for the current player
+                    // Highlights
                     if (modeAssechement) {
                         if (playerController.estAssechementValide(joueurActuel, i, j)) {
                             view.highlightTuile(i, j, true);
                         }
                     } else {
-                        // Check if we're in key exchange mode
                         if (view.isKeyExchangeMode()) {
-                            // Highlight tiles with other players on the same tile as the current player
                             if (i == joueurActuel.getX() && j == joueurActuel.getY()) {
                                 for (Joueur otherPlayer : joueurs) {
                                     if (otherPlayer != joueurActuel && 
@@ -83,39 +80,36 @@ public class UIController {
             }
         }
 
-        // Update player info
-        //view.setJoueurLabel(joueurActuel.getNom());
+        // M.à.J des infos des joueurs
         view.setActionsLabel(actionsRestantes);
         view.setActivePlayer(joueurActuelIndex);
 
-        // Update inventory display
+        // M.à.J de l'inventaire
         updateInventoryDisplay();
 
-        // Update player positions on the grid
+        // M.à.J des positions des joueurs
         updatePlayerPositions();
 
-        // Update the grid
+        // M.à.J de la grille
         view.updateAllTuiles();
     }
 
     private void updateInventoryDisplay() {
-        // Convert player keys to string arrays for the new UI
+        // Conversion
         String[][] playerKeys = new String[joueurs.size()][];
         for (int i = 0; i < joueurs.size(); i++) {
             playerKeys[i] = getPlayerKeyTypes(joueurs.get(i));
         }
 
-        // Get collected artifacts as a string array
+        // Transformation en Strin Array
         String[] collectedArtifacts = getCollectedArtifactTypes();
 
-        // Update the UI
+        // M.à.J de l'UI
         view.updatePlayerKeys(playerKeys);
         view.updateArtifacts(collectedArtifacts);
     }
 
-    /**
-     * Get an array of key types a player has
-     */
+    // Fonction auxiliaire des clés
     private String[] getPlayerKeyTypes(Joueur joueur) {
         List<String> keyTypes = new ArrayList<>();
         Map<TypeCle, Integer> keyCounts = joueur.getKeyCounts();
@@ -132,9 +126,7 @@ public class UIController {
         return keyTypes.toArray(new String[0]);
     }
 
-    /**
-     * Get an array of collected artifact types
-     */
+    // Fonction auxiliaire des artéfacts collectés
     private String[] getCollectedArtifactTypes() {
         List<String> artifactTypes = new ArrayList<>();
 
@@ -155,8 +147,8 @@ public class UIController {
         return artifactTypes.toArray(new String[0]);
     }
 
+    // Fonction auxiliaire de M.à.J des positions des joueurs
     public void updatePlayerPositions() {
-        // First clear all player views from all tiles
         for (int i = 0; i < grille.getTaille(); i++) {
             for (int j = 0; j < grille.getTaille(); j++) {
                 if (view.getTuileView(i, j) != null) {
@@ -165,7 +157,6 @@ public class UIController {
             }
         }
 
-        // Then place player views on their current tiles
         for (int i = 0; i < joueurs.size(); i++) {
             Joueur joueur = joueurs.get(i);
             int x = joueur.getX();

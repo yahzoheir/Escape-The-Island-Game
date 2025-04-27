@@ -17,13 +17,13 @@ public class PlayerTypeView extends JPanel {
     private int currentPlayerNumber;
     private int totalPlayers;
     private int[] selectedTypes; // 0: Explorateur, 1: Ingenieur, 2: Pilote, 3: Plongeur
-    private boolean[] typeAvailable; // Track which types are still available
+    private boolean[] typeAvailable;
 
-    // Character descriptions
     private static final String[] CHARACTER_NAMES = {
             "Explorateur", "Ingenieur", "Pilote", "Plongeur"
     };
 
+    // Descriptions des personnages
     private static final String[] CHARACTER_DESCRIPTIONS = {
             "Peut se déplacer et assécher en diagonale.",
             "Peut assécher deux tuiles pour une action.",
@@ -45,36 +45,31 @@ public class PlayerTypeView extends JPanel {
         setBackground(new Color(0xc0d470));
         setLayout(new BorderLayout());
         playerTypeButtons = new ArrayList<>();
-        selectedTypes = new int[4]; // Store selected types for up to 4 players
-        typeAvailable = new boolean[4]; // Track availability of each type
+        selectedTypes = new int[4];
+        typeAvailable = new boolean[4];
         characterPanels = new ArrayList<>();
 
-        // Set fixed size to match GameView
         setPreferredSize(new Dimension(1024, 768));
 
         for (int i = 0; i < 4; i++) {
-            selectedTypes[i] = -1; // -1 means not selected yet
-            typeAvailable[i] = true; // All types initially available
+            selectedTypes[i] = -1; // Pas selectionné
+            typeAvailable[i] = true;
         }
 
-        // Create the title
         titleLabel = new JLabel("Joueur 1, choisissez votre personnage", JLabel.CENTER);
         titleLabel.setFont(new Font("SansSerif", Font.BOLD, 22));
         titleLabel.setBorder(BorderFactory.createEmptyBorder(20, 0, 20, 0));
 
-        // Create the character selection panel
         JPanel characterSelectionPanel = new JPanel(new GridLayout(1, 4, 10, 0));
         characterSelectionPanel.setBackground(new Color(0xc0d470));
         characterSelectionPanel.setBorder(BorderFactory.createEmptyBorder(10, 20, 10, 20));
 
-        // Create character option panels
         for (int i = 0; i < CHARACTER_NAMES.length; i++) {
             JPanel characterPanel = createCharacterPanel(i);
             characterPanels.add(characterPanel);
             characterSelectionPanel.add(characterPanel);
         }
 
-        // Create navigation buttons
         JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 30, 10));
         buttonPanel.setBackground(new Color(0xc0d470));
 
@@ -92,7 +87,6 @@ public class PlayerTypeView extends JPanel {
         buttonPanel.add(backButton);
         buttonPanel.add(nextButton);
 
-        // Add all components
         add(titleLabel, BorderLayout.NORTH);
         add(characterSelectionPanel, BorderLayout.CENTER);
         add(buttonPanel, BorderLayout.SOUTH);
@@ -100,18 +94,17 @@ public class PlayerTypeView extends JPanel {
         currentPlayerNumber = 1;
     }
 
+    // Méthode auxiliaire de création de Panel d'affichage d'un personnage
     private JPanel createCharacterPanel(final int characterIndex) {
         JPanel panel = new JPanel();
         panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
         panel.setBackground(new Color(0xD8E8C0));
         panel.setBorder(BorderFactory.createLineBorder(Color.DARK_GRAY, 2));
 
-        // Character name
         JLabel nameLabel = new JLabel(CHARACTER_NAMES[characterIndex], JLabel.CENTER);
         nameLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
         nameLabel.setFont(new Font("SansSerif", Font.BOLD, 16));
 
-        // Character image
         JLabel imageLabel = new JLabel();
         imageLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
         try {
@@ -123,7 +116,6 @@ public class PlayerTypeView extends JPanel {
             imageLabel.setText("Image not found");
         }
 
-        // Character description
         JTextArea descArea = new JTextArea(CHARACTER_DESCRIPTIONS[characterIndex]);
         descArea.setWrapStyleWord(true);
         descArea.setLineWrap(true);
@@ -133,20 +125,17 @@ public class PlayerTypeView extends JPanel {
         descArea.setAlignmentX(Component.CENTER_ALIGNMENT);
         descArea.setBorder(BorderFactory.createEmptyBorder(5, 10, 5, 10));
 
-        // Select button
         JButton selectButton = new JButton("Sélectionner");
         selectButton.setAlignmentX(Component.CENTER_ALIGNMENT);
         selectButton.setMaximumSize(new Dimension(150, 30));
         selectButton.setBackground(new Color(135, 206, 250));
         playerTypeButtons.add(selectButton);
 
-        // Add action listener to the button
         final int typeIndex = characterIndex;
         selectButton.addActionListener(e -> {
             selectPlayerType(typeIndex);
         });
 
-        // Add components to panel
         panel.add(Box.createRigidArea(new Dimension(0, 10)));
         panel.add(nameLabel);
         panel.add(Box.createRigidArea(new Dimension(0, 10)));
@@ -160,6 +149,7 @@ public class PlayerTypeView extends JPanel {
         return panel;
     }
 
+    // Méthode auxiliaire de sélection
     private void selectPlayerType(int typeIndex) {
         // Update UI to show selection
         for (int i = 0; i < playerTypeButtons.size(); i++) {
@@ -172,10 +162,8 @@ public class PlayerTypeView extends JPanel {
             }
         }
 
-        // Store the selection
         selectedPlayerType = typeIndex;
 
-        // Enable the Next button
         nextButton.setEnabled(true);
     }
 
@@ -183,7 +171,6 @@ public class PlayerTypeView extends JPanel {
         this.totalPlayers = totalPlayers;
         this.currentPlayerNumber = 1;
 
-        // Reset all selections and availability
         for (int i = 0; i < typeAvailable.length; i++) {
             typeAvailable[i] = true;
             selectedTypes[i] = -1;
@@ -196,16 +183,12 @@ public class PlayerTypeView extends JPanel {
 
     public void nextPlayer() {
         if (selectedPlayerType != -1) {
-            // Store this player's selection
             selectedTypes[currentPlayerNumber - 1] = selectedPlayerType;
 
-            // Mark this type as unavailable for next players
             typeAvailable[selectedPlayerType] = false;
 
-            // Reset selection for next player
             selectedPlayerType = -1;
 
-            // Move to next player if not at the end
             if (currentPlayerNumber < totalPlayers) {
                 currentPlayerNumber++;
                 updateTitle();
@@ -252,12 +235,10 @@ public class PlayerTypeView extends JPanel {
     }
 
     public int[] getSelectedPlayerTypes() {
-        // Store the last player's selection before returning
         if (selectedPlayerType != -1) {
             selectedTypes[currentPlayerNumber - 1] = selectedPlayerType;
         }
 
-        // Create an array with only the needed selections
         int[] result = new int[totalPlayers];
         for (int i = 0; i < totalPlayers; i++) {
             result[i] = selectedTypes[i];
@@ -265,7 +246,7 @@ public class PlayerTypeView extends JPanel {
         return result;
     }
 
-    // Add action listeners for navigation buttons
+    // Ajout d'Action Listeners sur les boutons de navigation
     public void addBackButtonListener(ActionListener listener) {
         backButton.addActionListener(listener);
     }
@@ -274,39 +255,35 @@ public class PlayerTypeView extends JPanel {
         nextButton.addActionListener(listener);
     }
 
-    // Reset the view for a new game
+    // Reset de cette vue
     public void reset() {
-        // Reset player state
         currentPlayerNumber = 1;
         selectedPlayerType = -1;
 
-        // Reset UI controls
         nextButton.setEnabled(false);
         updateTitle();
 
-        // Reset all selections and availability
         for (int i = 0; i < typeAvailable.length; i++) {
             typeAvailable[i] = true;
             selectedTypes[i] = -1;
         }
 
-        // Reset all character panels to available state
         for (int i = 0; i < characterPanels.size(); i++) {
             JPanel panel = characterPanels.get(i);
             panel.setBackground(new Color(0xD8E8C0));
 
-            // Reset all selection buttons
             JButton button = playerTypeButtons.get(i);
             button.setEnabled(true);
             button.setBackground(new Color(135, 206, 250));
             button.setText("Sélectionner");
         }
 
-        // Refresh the UI
+        // Forcer la revalidation
         revalidate();
         repaint();
     }
 
+    // Legacy : reset les ActionListeners
     public void resetListeners() {
         for (ActionListener al : backButton.getActionListeners()) {
             backButton.removeActionListener(al);

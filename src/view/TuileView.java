@@ -31,25 +31,22 @@ public class TuileView extends JLayeredPane {
     private static Image grassDrownedImage;
     private static Image grassDryImage;
 
-    // Maps to store special tile images
     private static Map<Tuile.TypeTuileSpeciale, Image> grassDrySpecialImages = new HashMap<>();
     private static Map<Tuile.TypeTuileSpeciale, Image> grassDrownedSpecialImages = new HashMap<>();
 
     static {
+        // Chargement des images de tuiles
         try {
-            // Load basic tile images
             waterImage = ImageIO.read(new File("resources/images/water.png"));
             grassDrownedImage = ImageIO.read(new File("resources/images/grass_drowned.png"));
             grassDryImage = ImageIO.read(new File("resources/images/grass_dry.png"));
 
-            // Load special tile images - dry state
             grassDrySpecialImages.put(Tuile.TypeTuileSpeciale.AIR, ImageIO.read(new File("resources/images/grass_dry_air.png")));
             grassDrySpecialImages.put(Tuile.TypeTuileSpeciale.EAU, ImageIO.read(new File("resources/images/grass_dry_water.png")));
             grassDrySpecialImages.put(Tuile.TypeTuileSpeciale.FEU, ImageIO.read(new File("resources/images/grass_dry_fire.png")));
             grassDrySpecialImages.put(Tuile.TypeTuileSpeciale.TERRE, ImageIO.read(new File("resources/images/grass_dry_earth.png")));
             grassDrySpecialImages.put(Tuile.TypeTuileSpeciale.HELICOPTERE, ImageIO.read(new File("resources/images/grass_dry_helicopter.png")));
 
-            // Load special tile images - drowned state
             grassDrownedSpecialImages.put(Tuile.TypeTuileSpeciale.AIR, ImageIO.read(new File("resources/images/grass_drowned_air.png")));
             grassDrownedSpecialImages.put(Tuile.TypeTuileSpeciale.EAU, ImageIO.read(new File("resources/images/grass_drowned_water.png")));
             grassDrownedSpecialImages.put(Tuile.TypeTuileSpeciale.FEU, ImageIO.read(new File("resources/images/grass_drowned_fire.png")));
@@ -66,11 +63,6 @@ public class TuileView extends JLayeredPane {
         this(tuile, GameView.TILE_SIZE);
     }
 
-    /**
-     * Create a new TuileView with a specified size
-     * @param tuile The model tile this view represents
-     * @param size The size of the tile in pixels
-     */
     public TuileView(Tuile tuile, int size) {
         this.tuile = tuile;
         this.size = size;
@@ -79,25 +71,22 @@ public class TuileView extends JLayeredPane {
         setMinimumSize(new Dimension(size, size));
         setMaximumSize(new Dimension(size, size));
 
-        // Background (lowest layer)
         backgroundLabel = new JLabel();
         backgroundLabel.setBounds(0, 0, size, size);
-        add(backgroundLabel, Integer.valueOf(0)); // Background layer
+        add(backgroundLabel, Integer.valueOf(0));
 
-        // Content (middle layer) - removing since we will show special tiles in background
         contentLabel = new JLabel("", JLabel.CENTER);
         contentLabel.setBounds(0, 0, size, size);
         contentLabel.setFont(new Font("Dialog", Font.BOLD, size / 4));
         add(contentLabel, Integer.valueOf(1)); // Content layer
 
-        // Player Panel (above content)
         playerPanel = new JPanel();
         playerPanel.setOpaque(false);
         playerPanel.setLayout(new GridLayout(2, 0, 5, 0));
         playerPanel.setBounds(0, 0, size, size);
-        add(playerPanel, Integer.valueOf(2)); // Player panel layer
+        add(playerPanel, Integer.valueOf(2));
 
-        // Invisible button (highest layer, click capture only)
+        // Bouton invisible
         invisibleButton = new JButton();
         invisibleButton.setBounds(0, 0, size, size);
         invisibleButton.setOpaque(false);
@@ -113,14 +102,11 @@ public class TuileView extends JLayeredPane {
         updateView();
     }
 
-    /**
-     * Updates the view based on the current state of the tile
-     */
+    // Gestion de la mise à jour de la vue de la tuile
     public void updateView() {
         Tuile.Etat etat = tuile.getEtat();
         Tuile.TypeTuileSpeciale tileType = tuile.getTypeSpecial();
 
-        // Determine which image to show based on tile state and type
         Image backgroundImage;
 
         switch (etat) {
@@ -128,7 +114,6 @@ public class TuileView extends JLayeredPane {
                 backgroundImage = waterImage;
                 break;
             case INONDEE:
-                // If it's a special tile and we have a special image for it in drowned state
                 if (tileType != Tuile.TypeTuileSpeciale.NORMAL && grassDrownedSpecialImages.containsKey(tileType)) {
                     backgroundImage = grassDrownedSpecialImages.get(tileType);
                 } else {
@@ -137,7 +122,6 @@ public class TuileView extends JLayeredPane {
                 break;
             case NORMALE:
             default:
-                // If it's a special tile and we have a special image for it in dry state
                 if (tileType != Tuile.TypeTuileSpeciale.NORMAL && grassDrySpecialImages.containsKey(tileType)) {
                     backgroundImage = grassDrySpecialImages.get(tileType);
                 } else {
@@ -146,19 +130,15 @@ public class TuileView extends JLayeredPane {
                 break;
         }
 
-        // Scale the background image to the current size
+        // Redimensionnement
         backgroundLabel.setIcon(new ImageIcon(backgroundImage.getScaledInstance(size, size, Image.SCALE_SMOOTH)));
 
-        // Clear the content label since we're showing images now
         contentLabel.setText("");
 
-        // Update border based on highlight status
         updateBorder();
     }
 
-    /**
-     * Updates the border based on highlight status
-     */
+    // Legacy : Highlighting
     private void updateBorder() {
         if (isHighlighted) {
             setBorder(BorderFactory.createLineBorder(Color.YELLOW, 2));
@@ -167,18 +147,12 @@ public class TuileView extends JLayeredPane {
         }
     }
 
-    /**
-     * Set the highlight state of this tile
-     */
     public void setHighlighted(boolean highlighted) {
         this.isHighlighted = highlighted;
         updateBorder();
     }
 
-    /**
-     * Set player indicators on this tile
-     * @param playerViews String containing player sprites
-     */
+    // Affichage des joueurs
     public void setPlayerViews(ArrayList<PlayerView> playerViews) {
         playerPanel.removeAll();
         playerViewsOnTuile.clear();
@@ -199,25 +173,16 @@ public class TuileView extends JLayeredPane {
         playerPanel.repaint();
     }
 
-    /**
-     * Get the tile model this view represents
-     */
+    // Getter de la Tuile logique (modèle)
     public Tuile getTuile() {
         return tuile;
     }
 
-    // Button functionality methods
-
-    /**
-     * Add an action listener to this tile view
-     */
+    // ActionListeners des Boutons
     public void addActionListener(ActionListener listener) {
         actionListeners.add(listener);
     }
 
-    /**
-     * Remove an action listener from this tile view
-     */
     public void removeActionListener() {
         actionListeners.clear();
     }

@@ -17,8 +17,7 @@ public class MainView extends JFrame {
     public MainView() {
         setTitle("L'Île Interdite");
 
-        // Using the same size as GameView would use for consistency
-        int taille = 6; // Default game grid size
+        int taille = 6;
         int gridSize = taille * GameView.TILE_SIZE;
         int margin = 20;
         int infoWidth = 350;
@@ -32,17 +31,17 @@ public class MainView extends JFrame {
         cardLayout = new CardLayout();
         mainPanel = new JPanel(cardLayout);
 
-        // Initialize all views
+        // Initialisation des vues
         menuView = new MenuView(this);
         playerCountView = new PlayerCountView();
         playerTypeView = new PlayerTypeView();
 
-        // Add views to the card layout
+        // Ajout des vues
         mainPanel.add(menuView, "menu");
         mainPanel.add(playerCountView, "playerCount");
         mainPanel.add(playerTypeView, "playerType");
 
-        // Show menu by default
+        // Affichage du menu par défaut
         cardLayout.show(mainPanel, "menu");
 
         add(mainPanel);
@@ -51,42 +50,43 @@ public class MainView extends JFrame {
         gameSetupController = new GameSetupController(this);
     }
 
+    // Méthode auxiliaire d'affichage du menu
     public void showMenu() {
         playerCountView.reset();
         playerTypeView.reset();
-//        playerCountView.resetListeners();
-//        playerTypeView.resetListeners();
         cardLayout.show(mainPanel, "menu");
     }
 
+    // Méthode auxiliaire d'affichage de la sélection du nombre de joueurs
     public void showPlayerCountSelection() {
         playerCountView.reset();
-        //playerCountView.resetListeners();
         cardLayout.show(mainPanel, "playerCount");
     }
 
+    // Méthode auxiliaire d'affichage de la sélection des personnages
     public void showPlayerTypeSelection(int totalPlayers) {
         playerTypeView.setTotalPlayers(totalPlayers);
         cardLayout.show(mainPanel, "playerType");
     }
 
+    // Méthode auxiliaire d'affichage du jeu
     public void showGame(JPanel gameView) {
-        // Remove any previous game panel
         try {
             mainPanel.remove(mainPanel.getComponent(mainPanel.getComponentCount() - 1));
         } catch (ArrayIndexOutOfBoundsException e) {
-            // No game panel yet, ignore
+            // Ignorer
         }
 
-        // Add the new game panel
+        // Ajout du nouveau GamePanel
         mainPanel.add(gameView, "game");
         cardLayout.show(mainPanel, "game");
 
-        // Force revalidation
+        // Forcer la revalidation
         revalidate();
         repaint();
     }
 
+    // Getters des vues
     public PlayerCountView getPlayerCountView() {
         return playerCountView;
     }
@@ -95,15 +95,8 @@ public class MainView extends JFrame {
         return playerTypeView;
     }
 
-//    public void reinitializeGameSetupController() {
-//        playerCountView.resetListeners();
-//        playerTypeView.resetListeners();
-//        this.gameSetupController = new GameSetupController(this);
-//    }
-
-
+    // Méthode auxiliaire de redémarrage / reset de l'UI
     public void resetGame() {
-        // Safely remove the current GameView if it exists
         try {
             mainPanel.removeAll();
             playerCountView = new PlayerCountView();

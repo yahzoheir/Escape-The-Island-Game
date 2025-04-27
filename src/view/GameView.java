@@ -11,7 +11,6 @@ import javax.swing.*;
 import model.*;
 
 public class GameView extends JPanel {
-    // Static constant for tile size - changed from 128 to 96
     public static final int TILE_SIZE = 96;
 
     private GridTuileView gridTuileView;
@@ -31,15 +30,12 @@ public class GameView extends JPanel {
     private JPanel backgroundPanel;
     private int taille;
 
-    // Player panel components
     private PlayerUIView player1Panel;
     private PlayerUIView player2Panel;
 
-    // Artifacts panel
     private JPanel artifactsPanel;
     private JLabel artifactsLabel;
 
-    // Icons for keys and artifacts
     private ImageIcon airIcon;
     private ImageIcon waterIcon;
     private ImageIcon fireIcon;
@@ -62,18 +58,15 @@ public class GameView extends JPanel {
         setLayout(null);
         setBackground(new Color(0xc0d470));
 
-        // Load icons for keys and artifacts
+        // Chargement des icônes pour les clés et artéfacts
         loadIcons();
 
-        // Configure fonts
-        Font largeEmojiFont = new Font("Dialog", Font.PLAIN, 20);
         Font regularFont = new Font("SansSerif", Font.PLAIN, 14);
-        Font headingFont = new Font("SansSerif", Font.BOLD, 16);
 
-        // Setup grid tuile view with fixed dimensions
+        // Instanciation de la vue de la Grille
         gridTuileView = new GridTuileView(taille, 0);
 
-        // Background Panel
+        // Image de fond derrière la grille
         try {
             backgroundImage = ImageIO.read(new File("resources/images/background_grid.png"));
         } catch (Exception e) {
@@ -93,7 +86,7 @@ public class GameView extends JPanel {
         backgroundPanel.setBounds(0, 0, 616, 624);
         add(backgroundPanel);
 
-        // GRID PANEL
+        // Affichage et placement de la grille
         gridPanel = new JPanel();
         gridPanel.setLayout(new BorderLayout());
         gridPanel.add(gridTuileView, BorderLayout.CENTER);
@@ -102,57 +95,38 @@ public class GameView extends JPanel {
 
         setComponentZOrder(backgroundPanel, getComponentCount() - 1);
 
-        // INFO PANEL
+        // Panel Informatif
         JPanel mainInfoPanel = new JPanel();
         mainInfoPanel.setLayout(new BoxLayout(mainInfoPanel, BoxLayout.Y_AXIS));
         mainInfoPanel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
         mainInfoPanel.setBounds(gridSize + margin * 2, margin, infoWidth, gridSize);
         add(mainInfoPanel);
 
-        // ==================== PLAYERS PANEL ====================
-        // Create a wrapper panel for label + playersPanel
+        // Panel des joueurs
         JPanel playersContainer = new JPanel();
         playersContainer.setLayout(new BoxLayout(playersContainer, BoxLayout.Y_AXIS));
         playersContainer.setBackground(new Color(0xc0d470));
 
-        // Create the label "Joueurs"
         JLabel joueursLabel = new JLabel("Joueurs");
         joueursLabel.setFont(new Font("SansSerif", Font.BOLD, 16));
         joueursLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
 
-// Update the setup in the constructor
         playersPanel = new JPanel(new GridLayout(2, 2, 10, 10)); // 2x2 grid for 4 players
         playersPanel.setBackground(new Color(0xc0d470));
         playersPanel.setAlignmentX(Component.CENTER_ALIGNMENT);
 
-// Create player UI views for all players
-//        for (int i = 0; i < 4; i++) {
-//            String playerType;
-//            switch (i) {
-//                case 0: playerType = "Explorateur"; break;
-//                case 1: playerType = "Ingenieur"; break;
-//                case 2: playerType = "Pilote"; break;
-//                case 3: playerType = "Plongeur"; break;
-//                default: playerType = "Joueur " + (i+1);
-//            }
-//            PlayerUIView playerPanel = new PlayerUIView(playerType);
-//            playerPanels.add(playerPanel);
-//            playersPanel.add(playerPanel);
-//        }
-
-        // Add label and playersPanel into the container
         playersContainer.add(joueursLabel);
         playersContainer.add(Box.createRigidArea(new Dimension(0, 5))); // small space
         playersContainer.add(playersPanel);
 
-        // Add actions label
+        // Affichage du nombre d'actions restantes
         JPanel actionsPanel = new JPanel(new FlowLayout(FlowLayout.CENTER));
         actionsPanel.setBackground(null);
         actionsLabel = new JLabel("Actions restantes: 3");
         actionsLabel.setFont(regularFont);
         actionsPanel.add(actionsLabel);
 
-        // ==================== LOG PANEL ====================
+        // Panel de logs
         JPanel logContainer = new JPanel(new BorderLayout());
         logContainer.setBorder(BorderFactory.createTitledBorder(BorderFactory.createEmptyBorder(), "Journal"));
 
@@ -170,7 +144,7 @@ public class GameView extends JPanel {
         logContainer.add(logScrollPane, BorderLayout.CENTER);
         logContainer.setBackground(null);
 
-        // ==================== ARTIFACTS PANEL ====================
+        // Affichage des artéfacts
         artifactsPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 5));
         artifactsPanel.setBackground(null);
         artifactsPanel.setBorder(BorderFactory.createTitledBorder(BorderFactory.createEmptyBorder(), "Artefacts Collectés"));
@@ -180,7 +154,7 @@ public class GameView extends JPanel {
         artifactsLabel.setFont(regularFont);
         artifactsPanel.add(artifactsLabel);
 
-        // ==================== GAME BUTTONS PANEL ====================
+        // Affichage des boutons
         gameButtonsPanel = new JPanel(new GridLayout(2, 1, 0, 10));
         gameButtonsPanel.setBackground(null);
         gameButtonsPanel.setBorder(BorderFactory.createEmptyBorder(10, 20, 10, 20));
@@ -204,7 +178,7 @@ public class GameView extends JPanel {
         gameButtonsPanel.add(specialActionsButton);
         gameButtonsPanel.add(finDeTourButton);
 
-        // ==================== GAME OVER BUTTONS PANEL ====================
+        // Instanciation des boutons de fin de partie
         gameOverButtonsPanel = new JPanel(new GridLayout(2, 1, 0, 10));
         gameOverButtonsPanel.setBackground(null);
         gameOverButtonsPanel.setBorder(BorderFactory.createEmptyBorder(10, 20, 10, 20));
@@ -222,10 +196,10 @@ public class GameView extends JPanel {
         gameOverButtonsPanel.add(replayButton);
         gameOverButtonsPanel.add(menuButton);
 
-        // Initially hide the game over buttons
+        // Cacher les boutons de fins de partie
         gameOverButtonsPanel.setVisible(false);
 
-        // Add all components to the main info panel
+        // Ajout de tous les composants
         mainInfoPanel.add(playersContainer);
         mainInfoPanel.add(Box.createRigidArea(new Dimension(0, 10)));
         mainInfoPanel.add(actionsPanel);
@@ -238,23 +212,20 @@ public class GameView extends JPanel {
         mainInfoPanel.add(gameOverButtonsPanel);  // Add the game over buttons panel
         mainInfoPanel.setBackground(new Color(0xc0d470));
 
+        // Bouton d'échange de clés
         donnerCleButton = new JButton("Donner Clé");
         gameButtonsPanel.add(donnerCleButton);
 
         keyExchangeMode = false;
     }
 
-    /**
-     * Show game over buttons and hide game buttons
-     */
+    // Gestion de l'affichage des boutons de fin de partie
     public void showGameOverButtons() {
         gameButtonsPanel.setVisible(false);
         gameOverButtonsPanel.setVisible(true);
     }
 
-    /**
-     * Loads icon images for keys and artifacts
-     */
+    // Fonction auxiliaire de chargement des icônes
     private void loadIcons() {
         try {
             airIcon = new ImageIcon(ImageIO.read(new File("resources/images/air_icon.png")));
@@ -262,7 +233,7 @@ public class GameView extends JPanel {
             fireIcon = new ImageIcon(ImageIO.read(new File("resources/images/fire_icon.png")));
             earthIcon = new ImageIcon(ImageIO.read(new File("resources/images/earth_icon.png")));
 
-            // Resize icons to appropriate size
+            // On resize les icônes
             int iconSize = 24;
             airIcon = resizeIcon(airIcon, iconSize, iconSize);
             waterIcon = resizeIcon(waterIcon, iconSize, iconSize);
@@ -272,7 +243,7 @@ public class GameView extends JPanel {
             System.err.println("Error loading key/artifact icons: " + e.getMessage());
             e.printStackTrace();
 
-            // Create placeholder icons if loading fails
+            // Si le chargement échoue, on crée des placeholders
             airIcon = new ImageIcon(new BufferedImage(24, 24, BufferedImage.TYPE_INT_ARGB));
             waterIcon = new ImageIcon(new BufferedImage(24, 24, BufferedImage.TYPE_INT_ARGB));
             fireIcon = new ImageIcon(new BufferedImage(24, 24, BufferedImage.TYPE_INT_ARGB));
@@ -280,28 +251,27 @@ public class GameView extends JPanel {
         }
     }
 
-    /**
-     * Resizes an icon to the specified dimensions
-     */
+    // Fonction auxiliaire de resize
     private ImageIcon resizeIcon(ImageIcon icon, int width, int height) {
         Image img = icon.getImage();
         Image resizedImage = img.getScaledInstance(width, height, Image.SCALE_SMOOTH);
         return new ImageIcon(resizedImage);
     }
 
+    // Initialisation des joueurs
     public void initializePlayers(int playerCount, int[] playerTypes) {
-        // Clear existing panels
+        // On nettoie auparavant
         playersPanel.removeAll();
         playerPanels.clear();
 
-        // Update layout based on player count
+        // M.à.J du layout
         if (playerCount <= 2) {
             playersPanel.setLayout(new GridLayout(1, 2, 10, 10));
         } else {
             playersPanel.setLayout(new GridLayout(2, 2, 10, 10));
         }
 
-        // Create player UI views for selected players only
+        // On instancie les PlayerUIView
         for (int i = 0; i < playerCount; i++) {
             String playerType;
             switch (playerTypes[i]) {
@@ -320,57 +290,42 @@ public class GameView extends JPanel {
         playersPanel.repaint();
     }
 
-    /**
-     * Initialize the grid with tuiles
-     * @param tuiles The 2D array of tuiles from the model
-     */
+    // On initalise la grille
     public void initializeGrid(Tuile[][] tuiles) {
         gridTuileView.initializeGrid(tuiles);
     }
 
-    /**
-     * Update the visual representation of a specific tuile
-     */
+    // Legacy : M.à.J de tuile
     public void updateTuile(int x, int y) {
         gridTuileView.updateTuile(x, y);
     }
 
-    /**
-     * Update all tuiles in the grid
-     */
+    // M.à.J de toutes les tuiles
     public void updateAllTuiles() {
         gridTuileView.updateAllTuiles();
     }
 
-    /**
-     * Highlight a specific tuile (for possible moves, etc.)
-     */
+    // Gestion du Highlight
     public void highlightTuile(int x, int y, boolean highlight) {
         gridTuileView.highlightTuile(x, y, highlight);
     }
 
-    /**
-     * Get the TuileView at the specified coordinates
-     */
+    // Getter de la TuileView
     public TuileView getTuileView(int x, int y) {
         return gridTuileView.getTuileView(x, y);
     }
 
-    /**
-     * Add an action listener to a specific tuile
-     */
+    // Fonction auxiliaire d'ajout de Listener sur une Tuile
     public void addTuileActionListener(int x, int y, ActionListener listener) {
         gridTuileView.addTuileActionListener(x, y, listener);
     }
 
-    /**
-     * Get the GridTuileView component
-     */
+
+    // Getters des éléments de l'UI
     public GridTuileView getGridTuileView() {
         return gridTuileView;
     }
 
-    // Getters for UI components
     public JButton getFinDeTourButton() {
         return finDeTourButton;
     }
@@ -391,33 +346,26 @@ public class GameView extends JPanel {
         return donnerCleButton;
     }
 
+    // Setter du label des actions restantes
     public void setActionsLabel(int actions) {
         actionsLabel.setText("Actions restantes : " + actions);
     }
 
-    /**
-     * Update the active player highlight in the UI
-     * @param playerIndex Index of the current active player (0 or 1)
-     */
+    // Highlighting du joueur courant
     public void setActivePlayer(int playerIndex) {
         for (int i = 0; i < playerPanels.size(); i++) {
             playerPanels.get(i).setActive(i == playerIndex);
         }
     }
 
-    /**
-     * Update the displayed keys for each player
-     */
+    // M.à.J des clés de joueur
     public void updatePlayerKeys(String[][] playerKeys) {
         for (int i = 0; i < playerPanels.size() && i < playerKeys.length; i++) {
             playerPanels.get(i).setKeys(playerKeys[i]);
         }
     }
 
-    /**
-     * Update the displayed artifacts
-     * @param artifacts Array of collected artifact types
-     */
+    // M.à.J des artéfacts collectés
     public void updateArtifacts(String[] artifacts) {
         artifactsPanel.removeAll();
 
@@ -436,9 +384,7 @@ public class GameView extends JPanel {
         artifactsPanel.repaint();
     }
 
-    /**
-     * Get the appropriate icon for a key/artifact type
-     */
+    // Récupération de l'icône
     private ImageIcon getIconForType(String type) {
         switch (type.toUpperCase()) {
             case "AIR": return airIcon;
@@ -449,9 +395,7 @@ public class GameView extends JPanel {
         }
     }
 
-    /**
-     * Sets inventory display with appropriate icons
-     */
+    // Legacy : Affichage de l'inventaire
     public void setInventory(String[] playerKeysArray, String sharedArtefacts) {
         // Convert emoji strings to arrays of key types for each player
         String[][] allPlayerKeys = new String[playerKeysArray.length][];
@@ -467,9 +411,7 @@ public class GameView extends JPanel {
         updateArtifacts(artifacts);
     }
 
-    /**
-     * Convert emoji string to array of key types
-     */
+    // Conversion d'emoji en texte (passage du Legacy à la nouvelle UI)
     private String[] convertEmojiToKeyTypes(String emojiString) {
         if (emojiString.equals("aucune")) {
             return new String[0];
@@ -484,9 +426,6 @@ public class GameView extends JPanel {
         return keys.toArray(new String[0]);
     }
 
-    /**
-     * Convert emoji string to array of artifact types
-     */
     private String[] convertEmojiToArtifactTypes(String emojiString) {
         if (emojiString.equals("aucun")) {
             return new String[0];
@@ -501,15 +440,18 @@ public class GameView extends JPanel {
         return artifacts.toArray(new String[0]);
     }
 
+    // Méthode auxiliaire pour le logPanel
     public void echo(String message) {
         logPanel.append(message + "\n");
         logPanel.setCaretPosition(logPanel.getDocument().getLength()); // Auto scroll
     }
 
+    // Getter du bouton d'action spéciale
     public JButton getSpecialActionButton() {
         return specialActionsButton;
     }
 
+    // Echange de clé : affichage de boîte de dialogue
     public TypeCle showKeySelectionDialog(List<TypeCle> availableKeys) {
         JDialog dialog = new JDialog((Frame) SwingUtilities.getWindowAncestor(this), "Sélectionner une clé", true);
         JPanel panel = new JPanel(new GridLayout(availableKeys.size() + 1, 1));
@@ -537,6 +479,7 @@ public class GameView extends JPanel {
         return selectedKey[0];
     }
 
+    // Gestion de l'échange de clé
     public boolean isKeyExchangeMode() {
         return keyExchangeMode;
     }

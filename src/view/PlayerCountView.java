@@ -17,14 +17,12 @@ public class PlayerCountView extends JPanel {
     private JPanel logoPanel;
 
     public PlayerCountView() {
-        // Set the background color
         setBackground(new Color(0xc0d470));
         setLayout(new BorderLayout());
 
-        // Set fixed size to match GameView
         setPreferredSize(new Dimension(MainView.WINDOW_WIDTH, MainView.WINDOW_HEIGHT));
 
-        // Create a placeholder if the image can't be loaded
+        // Placeholder / Logo
         logoImage = new BufferedImage(400, 200, BufferedImage.TYPE_INT_ARGB);
         Graphics g = logoImage.getGraphics();
         g.setColor(Color.WHITE);
@@ -32,7 +30,6 @@ public class PlayerCountView extends JPanel {
         g.drawString("L'Île Interdite", 50, 100);
         g.dispose();
 
-        // Create a panel with a custom paintComponent to display the logo
         logoPanel = new JPanel() {
             @Override
             protected void paintComponent(Graphics g) {
@@ -46,18 +43,15 @@ public class PlayerCountView extends JPanel {
         logoPanel.setPreferredSize(new Dimension(600, 200));
         logoPanel.setBackground(new Color(0xc0d470));
 
-        // Create the title label
         JLabel titleLabel = new JLabel("Choisissez le nombre de joueurs", JLabel.CENTER);
         titleLabel.setFont(new Font("SansSerif", Font.BOLD, 24));
 
-        // Create the player count buttons
         twoPlayersButton = createButton("2 Joueurs");
         threePlayersButton = createButton("3 Joueurs");
         fourPlayersButton = createButton("4 Joueurs");
         backButton = createButton("Retour");
         backButton.setBackground(new Color(255, 160, 122));
 
-        // Create a panel for the buttons
         JPanel buttonPanel = new JPanel();
         buttonPanel.setLayout(new GridLayout(4, 1, 0, 20));
         buttonPanel.setBorder(BorderFactory.createEmptyBorder(20, 100, 20, 100));
@@ -67,7 +61,6 @@ public class PlayerCountView extends JPanel {
         buttonPanel.add(backButton);
         buttonPanel.setBackground(new Color(0xc0d470));
 
-        // Add components to the panel
         JPanel centerPanel = new JPanel(new BorderLayout());
         centerPanel.setBackground(new Color(0xc0d470));
         centerPanel.add(titleLabel, BorderLayout.NORTH);
@@ -77,6 +70,7 @@ public class PlayerCountView extends JPanel {
         add(centerPanel, BorderLayout.CENTER);
     }
 
+    // Méthode auxiliare de création de bouton
     private JButton createButton(String text) {
         JButton button = new JButton(text);
         button.setFont(new Font("SansSerif", Font.BOLD, 18));
@@ -85,7 +79,7 @@ public class PlayerCountView extends JPanel {
         return button;
     }
 
-    // Add action listeners
+    // Ajout d'ActionListeners
     public void addTwoPlayersButtonListener(ActionListener listener) {
         twoPlayersButton.addActionListener(listener);
     }
@@ -102,13 +96,14 @@ public class PlayerCountView extends JPanel {
         backButton.addActionListener(listener);
     }
 
-    // Reset the view to its initial state
+    // Reset la vue
     public void reset() {
         // No states to reset
         revalidate();
         repaint();
     }
 
+    // Legacy : reset les ActionListeners
     public void resetListeners() {
         for (ActionListener al : twoPlayersButton.getActionListeners()) {
             twoPlayersButton.removeActionListener(al);

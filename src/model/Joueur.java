@@ -20,12 +20,12 @@ public class Joueur {
         this.artefacts = new ArrayList<>();
     }
 
+    // Getters
     public String getNom() { return nom; }
     public int getX() { return x; }
     public int getY() { return y; }
     public List<TypeCle> getCles() { return cles; }
     public List<TypeArtefact> getArtefacts() { return artefacts; }
-
     public Map<TypeCle, Integer> getKeyCounts() {
         Map<TypeCle, Integer> counts = new HashMap<>();
         for (TypeCle cle : cles) {
@@ -34,32 +34,35 @@ public class Joueur {
         return counts;
     }
 
+    // Ajout de clé
     public void addCle(TypeCle cle) {
         cles.add(cle);
     }
 
+    // Ajout d'artefact
     public void addArtefact(TypeArtefact artefact) {
         artefacts.add(artefact);
     }
 
+    // Déplacement logique
     public void deplacer(int newX, int newY) {
         this.x = newX;
         this.y = newY;
     }
 
-    // New method to get the folder for player icons
+    // Pour l'affichage de l'icône dans l'UI
     public String getIconFolder() {
         return "cat"; // Default folder
     }
 
-    // Return the player's type name
+    // Récupération du type
     public String getTypeName() {
         return this.getClass().getSimpleName();
     }
 
-    // Add this method to the Joueur base class
+    // Gestion des actions spéciales
     public boolean hasSpecialAction() {
-        return true; // By default, all players have special actions, but can be overridden
+        return true;
     }
 
     public boolean hasUsedSpecialActionThisTurn() {
@@ -70,10 +73,12 @@ public class Joueur {
         this.hasUsedSpecialActionThisTurn = hasUsed;
     }
 
+    // Legacy : gestion des clés
     public boolean hasKey(TypeCle cle) {
         return cles.contains(cle);
     }
 
+    // Gestion de l'échange de clé
     public boolean giveKeyTo(Joueur otherPlayer, TypeCle cle) {
         if (cles.contains(cle)) {
             cles.remove(cle);

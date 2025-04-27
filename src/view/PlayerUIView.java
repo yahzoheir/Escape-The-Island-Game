@@ -13,15 +13,11 @@ public class PlayerUIView extends JPanel {
     private JPanel keysPanel;
     private boolean isActive;
 
-    // Player icon
     private static ImageIcon playerIcon;
 
-    // Map to store key icons
     private static Map<String, ImageIcon> keyIcons = new HashMap<>();
 
-    /**
-     * Load key icons images
-     */
+    // Chargement des icônes de clés
     private static void loadKeyIcons() {
         try {
             // Load key icons
@@ -30,14 +26,14 @@ public class PlayerUIView extends JPanel {
             ImageIcon fireIcon = new ImageIcon(ImageIO.read(new File("resources/images/fire_icon.png")));
             ImageIcon earthIcon = new ImageIcon(ImageIO.read(new File("resources/images/earth_icon.png")));
 
-            // Resize key icons
+            // Resize des images
             int iconSize = 24;
             airIcon = resizeIcon(airIcon, iconSize, iconSize);
             waterIcon = resizeIcon(waterIcon, iconSize, iconSize);
             fireIcon = resizeIcon(fireIcon, iconSize, iconSize);
             earthIcon = resizeIcon(earthIcon, iconSize, iconSize);
 
-            // Add to map
+            // Ajout au HashMap
             keyIcons.put("AIR", airIcon);
             keyIcons.put("EAU", waterIcon);
             keyIcons.put("FEU", fireIcon);
@@ -48,9 +44,7 @@ public class PlayerUIView extends JPanel {
         }
     }
 
-    /**
-     * Resize an icon to the specified dimensions
-     */
+    // Méthode auxiliaire de redimensionnement
     private static ImageIcon resizeIcon(ImageIcon icon, int width, int height) {
         Image img = icon.getImage();
         Image resizedImage = img.getScaledInstance(width, height, Image.SCALE_SMOOTH);
@@ -58,24 +52,22 @@ public class PlayerUIView extends JPanel {
     }
 
     public PlayerUIView(String playerName) {
-        // Load key icons if not already loaded
         if (keyIcons.isEmpty()) {
             loadKeyIcons();
         }
 
-        // Use BorderLayout for the main panel
+        // Affichage
+
         setLayout(new BorderLayout(5, 5));
 
-        // Create name label at the top
         nameLabel = new JLabel(playerName, JLabel.CENTER);
         nameLabel.setFont(new Font("Dialog", Font.BOLD, 14));
         add(nameLabel, BorderLayout.NORTH);
 
-        // Create a panel for the icon and keys side by side
         JPanel contentPanel = new JPanel(new BorderLayout(10, 0));
         contentPanel.setBackground(null);
 
-        // Add the player icon on the left
+        // Ajout de l'icône de joueur
         try {
             String iconPath;
             if (playerName.equals("Explorateur")) {
@@ -105,42 +97,29 @@ public class PlayerUIView extends JPanel {
         iconPanel.add(iconLabel, BorderLayout.CENTER);
         contentPanel.add(iconPanel, BorderLayout.WEST);
 
-        // Create keys panel on the right side
         keysPanel = new JPanel();
         keysPanel.setLayout(new BoxLayout(keysPanel, BoxLayout.Y_AXIS));
         keysPanel.setBackground(null);
 
-        // "Clés:" label
         JLabel keysTitleLabel = new JLabel("Clés:");
         keysTitleLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
         keysPanel.add(keysTitleLabel);
 
-        // Panel for the key icons
         JPanel iconsPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 5, 0));
         iconsPanel.setBackground(null);
 
-        // If no keys, show "Aucune"
         iconsPanel.add(new JLabel("Aucune"));
 
-        // Add icons panel under the "Clés:" label
         keysPanel.add(iconsPanel);
         contentPanel.add(keysPanel, BorderLayout.CENTER);
 
-        // Add the content panel to the main panel
         add(contentPanel, BorderLayout.CENTER);
 
-        // Set default background
         setBackground(new Color(0xc0d470));
     }
 
-    /**
-     * Update the keys display with icons
-     * @param keys Array of key types this player has
-     */
+    // Setter de l'affichage des clés
     public void setKeys(String[] keys) {
-        // keysPanel has 2 components:
-        // - 0: the "Clés:" label
-        // - 1: the icons panel
 
         JPanel iconsPanel = (JPanel) keysPanel.getComponent(1);
         iconsPanel.removeAll();
@@ -182,9 +161,7 @@ public class PlayerUIView extends JPanel {
         keysPanel.repaint();
     }
 
-    /**
-     * Set whether this player is active
-     */
+    // Highlighting du joueur courant
     public void setActive(boolean active) {
         isActive = active;
 

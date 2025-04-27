@@ -27,7 +27,7 @@ public class GameStateController {
         if (typeTuile != Tuile.TypeTuileSpeciale.NORMAL && typeTuile != Tuile.TypeTuileSpeciale.HELICOPTERE) {
             TypeCle cleNecessaire = TypeCle.valueOf(typeTuile.name());
             
-            // Count how many keys of the required type the player has
+            // Compter le nombre de clés
             int keyCount = 0;
             for (TypeCle cle : joueur.getCles()) {
                 if (cle == cleNecessaire) {
@@ -36,7 +36,7 @@ public class GameStateController {
             }
             
             if (keyCount >= 4) {
-                // Remove four keys of the required type
+                // Si c'est bon, on retire les 4 clés.
                 for (int i = 0; i < 4; i++) {
                     joueur.getCles().remove(cleNecessaire);
                 }
@@ -47,6 +47,7 @@ public class GameStateController {
         }
     }
 
+    // Vérification des conditions de victoire
     public void verifierVictoire() {
         boolean tousLesArtefacts = true;
         for (TypeArtefact type : TypeArtefact.values()) {
@@ -78,6 +79,7 @@ public class GameStateController {
         }
     }
 
+    // A chaque tour, on inonde trois tuiles aléatoirement
     public boolean inonderTroisTuiles() {
         List<Tuile> tuilesDisponibles = new ArrayList<>();
 
@@ -109,8 +111,9 @@ public class GameStateController {
         return controller.getGameOver();
     }
 
+    // Vérification des conditions de défaite
     private void checkDefeatConditions() {
-        // Check for submerged heliport
+        // Héliport submergé
         for (int i = 0; i < grille.getTaille(); i++) {
             for (int j = 0; j < grille.getTaille(); j++) {
                 Tuile tuile = grille.getTuile(i, j);
@@ -119,10 +122,11 @@ public class GameStateController {
 
                     controller.getView().echo("Défaite : le héliport a été submergé...");
 
+                    // Pour être sûr que les echo s'effectuent
                     try {
                         Thread.sleep(100);
                     } catch (InterruptedException e) {
-                        // Ignore
+                        // Ignoré
                     }
 
                     controller.setGameOver(true);
@@ -130,7 +134,7 @@ public class GameStateController {
             }
         }
 
-        // Check for submerged artefact tiles
+        // Vérification des artéfacts submergés : on ne doit pas l'avoir collecté ET il ne reste plus aucune case non submergée de cet artefact
         for (TypeArtefact typeSpecial : TypeArtefact.values()) {
             boolean artefactCollected = false;
             for (Joueur joueur : joueurs) {
@@ -141,7 +145,7 @@ public class GameStateController {
             }
 
             if (artefactCollected) {
-                continue; // No need to check if the artefact is already collected
+                continue;
             }
 
             boolean atLeastOneTileNotSubmerged = false;
@@ -159,9 +163,9 @@ public class GameStateController {
             }
 
             if (!atLeastOneTileNotSubmerged) {
-                // All tiles for this artefact are submerged, and it's not collected => defeat
                 controller.getView().echo("Défaite : l'artefact " + typeSpecial + " est devenu inaccessible.");
 
+                // Pour être sûr que les echo s'effectuent
                 try {
                     Thread.sleep(100);
                 } catch (InterruptedException e) {
@@ -173,10 +177,10 @@ public class GameStateController {
         }
     }
 
+    // A chaque tour, on distribue ou non une clé aléatoirement
     public void distribuerCleAleatoire(Joueur joueur) {
         if(!controller.getGameOver()) {
             if (controller.getRandom().nextDouble() < 0.5) {
-                // Get list of artefacts not yet collected
                 List<TypeCle> clesDisponibles = new ArrayList<>();
                 for (TypeCle cle : TypeCle.values()) {
                     if (!isArtefactCollected(TypeArtefact.valueOf(cle.name()))) {

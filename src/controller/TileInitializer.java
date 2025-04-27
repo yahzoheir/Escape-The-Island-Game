@@ -20,7 +20,7 @@ public class TileInitializer {
     }
 
     public void initializeSpecialTiles() {
-        // First, ensure all tiles are normal
+        // On initialise toutes les Tuiles à un état normal
         for (int i = 0; i < grille.getTaille(); i++) {
             for (int j = 0; j < grille.getTaille(); j++) {
                 grille.getTuile(i, j).setTypeSpecial(Tuile.TypeTuileSpeciale.NORMAL);
@@ -30,7 +30,7 @@ public class TileInitializer {
         List<int[]> placedPositions = new ArrayList<>();
         artefactTiles.clear();
 
-        // Place HELICOPTERE
+        // On place l'hélico
         List<int[]> availablePositions = new ArrayList<>();
         for (int i = 0; i < grille.getTaille(); i++) {
             for (int j = 0; j < grille.getTaille(); j++) {
@@ -42,7 +42,7 @@ public class TileInitializer {
             placedPositions.add(heliPos);
         }
 
-        // Place exactly two tiles for each artefact type
+        // On place deux tuiles d'artefact par type
         Tuile.TypeTuileSpeciale[] artefactTypes = {
                 Tuile.TypeTuileSpeciale.AIR,
                 Tuile.TypeTuileSpeciale.EAU,
@@ -72,7 +72,6 @@ public class TileInitializer {
                     artefactTiles.add(pos);
                     placed++;
                 } else {
-                    // If we can't place both tiles non-adjacently, reset and try again
                     initializeSpecialTiles();
                     return;
                 }
@@ -80,11 +79,12 @@ public class TileInitializer {
         }
     }
 
+    // Méthode pour vérifier l'adjacence
     private boolean arePositionsAdjacent(int x1, int y1, int x2, int y2) {
-        // Check if positions are adjacent (including diagonally)
         return Math.abs(x1 - x2) <= 1 && Math.abs(y1 - y2) <= 1;
     }
 
+    // Méthode pour vérifier le placement des artefacts
     private boolean canPlaceArtefactType(List<int[]> existingPositions, Tuile.TypeTuileSpeciale type, int x, int y) {
         // Check if any existing tile of the same type is adjacent
         for (int[] pos : existingPositions) {
@@ -96,6 +96,7 @@ public class TileInitializer {
         return true;
     }
 
+    // Méthode de placement des artefacts
     private int[] placeSpecialTile(List<int[]> availablePositions, Tuile.TypeTuileSpeciale type) {
         if (!availablePositions.isEmpty()) {
             int index = random.nextInt(availablePositions.size());
@@ -106,6 +107,7 @@ public class TileInitializer {
         return null;
     }
 
+    // Getter
     public List<int[]> getArtefactTiles() {
         return artefactTiles;
     }

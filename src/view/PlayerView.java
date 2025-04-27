@@ -18,8 +18,8 @@ public class PlayerView {
 
     public PlayerView(Joueur joueur) {
         this.joueur = joueur;
+        // Chargement des images du joueur
         try {
-            // Load images based on player type
             String playerFolder;
             if (joueur.getNom().equals("Explorateur")) {
                 playerFolder = "cat";
@@ -58,6 +58,7 @@ public class PlayerView {
         startIdleAnimation();
     }
 
+    // Méthode d'animation
     private void startIdleAnimation() {
         idleTimer = new Timer(300, new ActionListener() {
             @Override
@@ -68,22 +69,25 @@ public class PlayerView {
         idleTimer.start();
     }
 
+    // Mise à jour de l'animation
     private void updateIdleFrame() {
         currentFrame = (currentFrame + 1) % idleFrames.length;
         label.setIcon(new ImageIcon(idleFrames[currentFrame]));
     }
 
+    // Legacy : gestion de la position
     public void setPosition(int x, int y) {
         joueur.deplacer(x, y);
         updatePosition();
     }
 
+    // Gestion de la position
     public void updatePosition() {
-        // Convert model coordinates to pixel positions
         label.setBounds(joueur.getX() * GameView.TILE_SIZE, joueur.getY() * GameView.TILE_SIZE,
                 GameView.TILE_SIZE, GameView.TILE_SIZE);
     }
 
+    // Getters
     public Joueur getJoueur() {
         return joueur;
     }

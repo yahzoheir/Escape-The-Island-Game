@@ -20,8 +20,9 @@ public class GameSetupController {
         setupEventListeners();
     }
 
+    // Mise en place des events listeners pour les vues de création de partie
     private void setupEventListeners() {
-        // Player Count View
+        // Vue de nombre de joueurs
         playerCountView.addTwoPlayersButtonListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
@@ -53,7 +54,7 @@ public class GameSetupController {
             }
         });
 
-        // Player Type View
+        // Vue de choix des personnages
         playerTypeView.addBackButtonListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
@@ -73,11 +74,12 @@ public class GameSetupController {
         });
     }
 
+    // Lancement de la partie
     private void startGame() {
         int[] selectedTypes = playerTypeView.getSelectedPlayerTypes();
         startNewGame(selectedTypes);
     }
-
+    
     private void startNewGame(int[] playerTypes) {
         // Create a new game with the selected number of players and types
         GameController gameController = new GameController(6, mainView, totalPlayers, playerTypes);

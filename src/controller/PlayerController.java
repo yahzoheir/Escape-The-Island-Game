@@ -16,8 +16,8 @@ public class PlayerController {
         this.specialActionActive = false;
     }
 
+    // Vérification du potentiel déplacement du joueur
     public boolean estDeplacementValide(Joueur joueur, int newX, int newY) {
-        // Check bounds first
         if (newX < 0 || newX >= grille.getTaille() || newY < 0 || newY >= grille.getTaille()) {
             return false;
         }
@@ -25,22 +25,20 @@ public class PlayerController {
         int currentX = joueur.getX();
         int currentY = joueur.getY();
 
-        // Special case for Explorateur: can move diagonally
+        // L'Explorateur peut faire des mouvements en diagonale
         if (joueur instanceof Explorateur) {
             boolean estAdjacenteOuDiagonale = (Math.abs(newX - currentX) <= 1 && Math.abs(newY - currentY) <= 1);
             boolean caseNonSubmergee = !grille.getTuile(newX, newY).isSubmergee();
             return estAdjacenteOuDiagonale && caseNonSubmergee;
         }
-        // Special case for Plongeur: can move through submerged tiles
+        // Le Plongeur peut se déplacer sur des cases submergées
         else if (joueur instanceof Plongeur) {
-            // Check if it's an adjacent tile (no diagonal)
             boolean estAdjacente = (Math.abs(newX - currentX) == 1 && newY == currentY) ||
                     (Math.abs(newY - currentY) == 1 && newX == currentX);
 
-            // Plongeur can go to a submerged tile
             return estAdjacente;
         }
-        // Normal movement for other player types
+        // Mouvements "classiques"
         else {
             boolean estAdjacente = (Math.abs(newX - currentX) == 1 && newY == currentY) ||
                     (Math.abs(newY - currentY) == 1 && newX == currentX);
@@ -49,8 +47,8 @@ public class PlayerController {
         }
     }
 
+    // Vérification du potentiel assèchement de la case par le joueur courant
     public boolean estAssechementValide(Joueur joueur, int newX, int newY) {
-        // Check bounds first
         if (newX < 0 || newX >= grille.getTaille() || newY < 0 || newY >= grille.getTaille()) {
             return false;
         }
@@ -58,13 +56,13 @@ public class PlayerController {
         int currentX = joueur.getX();
         int currentY = joueur.getY();
 
-        // Explorateur can dry diagonally
+        // L'Explorateur peut assécher en diagonale
         if (joueur instanceof Explorateur) {
             boolean estAdjacenteOuMemeCase = (Math.abs(newX - currentX) <= 1 && Math.abs(newY - currentY) <= 1);
             boolean caseInondee = grille.getTuile(newX, newY).isInondee();
             return estAdjacenteOuMemeCase && caseInondee;
         }
-        // Normal drying for other player types
+        // Assèchement "classique"
         else {
             boolean estAdjacenteOuMemeCase = (newX == currentX && newY == currentY) ||
                     (Math.abs(newX - currentX) == 1 && newY == currentY) ||
@@ -74,6 +72,7 @@ public class PlayerController {
         }
     }
 
+    // Gestion des actions spéciales actives des joueurs
     public boolean isSpecialActionActive() {
         return specialActionActive;
     }
@@ -82,13 +81,12 @@ public class PlayerController {
         this.specialActionActive = active;
     }
 
+    // Gestion du vol (action spéciale du Pilote)
     public boolean isPiloteFlightValid(int newX, int newY) {
-        // Check bounds
         if (newX < 0 || newX >= grille.getTaille() || newY < 0 || newY >= grille.getTaille()) {
             return false;
         }
 
-        // Check if destination is not submerged
         return !grille.getTuile(newX, newY).isSubmergee();
     }
 }

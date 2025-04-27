@@ -8,7 +8,7 @@ public class Explorateur extends Joueur {
 
     @Override
     public boolean hasSpecialAction() {
-        return false; // Explorateur has passive special actions
+        return false; // L'explorateur a une action spéciale passive
     }
 
     @Override

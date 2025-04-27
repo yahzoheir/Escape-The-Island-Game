@@ -23,18 +23,17 @@ public class GameController {
     private boolean gameOver;
     private MainView mainFrame;
 
-    // Components for different responsibilities
     private TileInitializer tileInitializer;
     private PlayerController playerController;
     private GameStateController gameStateController;
     private UIController uiController;
 
-    // Constructor for default game (all 4 classes)
+    // Initialise la partie avec 4 joueurs par défaut
     public GameController(int taille, MainView mainFrame) {
-        this(taille, mainFrame, 4, new int[]{0, 1, 2, 3}); // All 4 player types
+        this(taille, mainFrame, 4, new int[]{0, 1, 2, 3});
     }
 
-    // Constructor with player count and types
+    // Initialise la partie avec un nombre et types de joueurs spécifiés
     public GameController(int taille, MainView mainFrame, int playerCount, int[] playerTypes) {
         this.mainFrame = mainFrame;
         grille = new Grille(taille);
@@ -43,10 +42,7 @@ public class GameController {
         random = new Random();
         gameOver = false;
 
-        // Create players based on selection
         createPlayers(playerCount, playerTypes, taille);
-
-        // Initialize the player panels in the view with only the selected players
         view.initializePlayers(playerCount, playerTypes);
 
         joueurActuelIndex = 0;
@@ -54,52 +50,31 @@ public class GameController {
         modeAssechement = false;
         modeKeyExchange = false;
 
-        // Initialize components
         tileInitializer = new TileInitializer(grille, random);
         playerController = new PlayerController(this, grille);
         gameStateController = new GameStateController(this, grille, joueurs);
         uiController = new UIController(view, grille, joueurs);
 
-        // Initialize special tiles
         tileInitializer.initializeSpecialTiles();
-
-        // Initialize the GameView with tuiles
         view.initializeGrid(grille.getTuiles());
 
         setupEventListeners();
-
         uiController.updateView(joueurActuelIndex, actionsRestantes, modeAssechement);
-
-        // Show the game in the main application frame
         mainFrame.showGame(view);
     }
 
-    // Create players based on selection
+    // Création des joueurs selon leur type et place de départ
     private void createPlayers(int playerCount, int[] playerTypes, int taille) {
-        // Starting positions for players based on count
         int[][] startingPositions;
 
         if (playerCount == 2) {
-            startingPositions = new int[][]{
-                    {0, 0},                 // Top left
-                    {taille - 1, taille - 1} // Bottom right
-            };
+            startingPositions = new int[][]{{0, 0}, {taille - 1, taille - 1}};
         } else if (playerCount == 3) {
-            startingPositions = new int[][]{
-                    {0, 0},                 // Top left
-                    {0, taille - 1},        // Top right
-                    {taille - 1, taille - 1} // Bottom right
-            };
-        } else { // 4 players
-            startingPositions = new int[][]{
-                    {0, 0},                 // Top left
-                    {0, taille - 1},        // Top right
-                    {taille - 1, 0},        // Bottom left
-                    {taille - 1, taille - 1} // Bottom right
-            };
+            startingPositions = new int[][]{{0, 0}, {0, taille - 1}, {taille - 1, taille - 1}};
+        } else {
+            startingPositions = new int[][]{{0, 0}, {0, taille - 1}, {taille - 1, 0}, {taille - 1, taille - 1}};
         }
 
-        // Create players with their chosen types
         for (int i = 0; i < playerCount; i++) {
             int playerType = playerTypes[i];
             int x = startingPositions[i][0];
@@ -125,8 +100,8 @@ public class GameController {
         }
     }
 
+    // Mise en place des event listeners sur les boutons et tuiles dans la vue
     private void setupEventListeners() {
-        // Setup tile click listeners
         for (int i = 0; i < grille.getTaille(); i++) {
             for (int j = 0; j < grille.getTaille(); j++) {
                 final int x = i, y = j;
@@ -138,32 +113,23 @@ public class GameController {
             }
         }
 
-        // Gestion du bouton "Fin de Tour"
         view.getFinDeTourButton().addActionListener(new ActionListener() {
             public void actionPerformed(ActionEvent e) {
                 if (!gameOver) {
-                    // Inonder les tuiles et vérifier si le jeu est terminé
                     boolean gameOverAfterInondation = gameStateController.inonderTroisTuiles();
-
-                    // Ne continuer que si le jeu n'est pas terminé
                     if (!gameOverAfterInondation) {
                         view.echo("Trois tuiles ont été inondées.");
-
-                        // Distribution aléatoire de clés
                         Joueur joueurActuel = joueurs.get(joueurActuelIndex);
                         gameStateController.distribuerCleAleatoire(joueurActuel);
-
                         gameStateController.verifierVictoire();
                         passerAuJoueurSuivant();
-                    }
-                    else {
+                    } else {
                         view.updateAllTuiles();
                     }
                 }
             }
         });
 
-        // Gestion du bouton "Assécher"
         view.getAssecherButton().addActionListener(new ActionListener() {
             public void actionPerformed(ActionEvent e) {
                 if(modeAssechement) {
@@ -178,9 +144,7 @@ public class GameController {
             }
         });
 
-        // Gestion du bouton "Donner Clé"
         view.getDonnerCleButton().addActionListener(new ActionListener() {
-            @Override
             public void actionPerformed(ActionEvent e) {
                 if (modeKeyExchange) {
                     modeKeyExchange = false;
@@ -195,62 +159,49 @@ public class GameController {
             }
         });
 
-        // Special Action button listener
         view.getSpecialActionButton().addActionListener(new ActionListener() {
-            @Override
             public void actionPerformed(ActionEvent e) {
                 handleSpecialAction();
             }
         });
 
-        // Replay button listener
         view.getReplayButton().addActionListener(new ActionListener() {
-            @Override
             public void actionPerformed(ActionEvent e) {
-                // Re-initialize the GameSetupController to reattach all listeners
                 mainFrame.resetGame();
                 mainFrame.showPlayerCountSelection();
             }
         });
 
-        // Menu button listener
         view.getMenuButton().addActionListener(new ActionListener() {
-            @Override
             public void actionPerformed(ActionEvent e) {
-                // Show the menu view
                 mainFrame.resetGame();
                 mainFrame.showMenu();
             }
         });
     }
 
+    // Gère le clic sur le bouton d'action spéciale
     private void handleSpecialAction() {
         Joueur joueurActuel = joueurs.get(joueurActuelIndex);
 
-        // Check if special action is already active - cancel it
         if (playerController.isSpecialActionActive()) {
             playerController.setSpecialActionActive(false);
             modeAssechement = false;
             view.echo("Action spéciale annulée.");
-
-            // Reset highlighting of tiles
             for (int i = 0; i < grille.getTaille(); i++) {
                 for (int j = 0; j < grille.getTaille(); j++) {
                     view.highlightTuile(i, j, false);
                 }
             }
-
             uiController.updateView(joueurActuelIndex, actionsRestantes, modeAssechement);
             return;
         }
 
-        // Check if player has actions left
         if (actionsRestantes <= 0) {
             view.echo("Vous n'avez plus d'actions disponibles pour ce tour.");
             return;
         }
 
-        // Handle special action based on player type
         if (joueurActuel instanceof Ingenieur) {
             handleIngenieurSpecialAction();
         } else if (joueurActuel instanceof Pilote) {
@@ -264,6 +215,7 @@ public class GameController {
         }
     }
 
+    // Gère l'action spéciale du pilote (voler)
     private void handlePiloteSpecialAction() {
         Pilote pilote = (Pilote) joueurs.get(joueurActuelIndex);
 
@@ -272,7 +224,6 @@ public class GameController {
             return;
         }
 
-        // Enter flight mode
         playerController.setSpecialActionActive(true);
         view.echo("Pilote: Cliquez sur n'importe quelle case non submergée pour vous y téléporter.");
 
@@ -286,6 +237,7 @@ public class GameController {
         }
     }
 
+    // Gère l'action spéciale de l'ingénieur (assécher deux fois)
     private void handleIngenieurSpecialAction() {
         Ingenieur ingenieur = (Ingenieur) joueurs.get(joueurActuelIndex);
 
@@ -303,18 +255,17 @@ public class GameController {
         }
     }
 
+    // Gère l'échange de clés entre deux joueurs
     private void handleKeyExchange(int x, int y) {
         Joueur currentPlayer = joueurs.get(joueurActuelIndex);
         Tuile currentTile = grille.getTuile(currentPlayer.getX(), currentPlayer.getY());
         Tuile targetTile = grille.getTuile(x, y);
 
-        // Check if the target tile is the same as the current player's tile
         if (currentTile != targetTile) {
             view.echo("Vous ne pouvez donner une clé qu'à un joueur sur la même case que vous.");
             return;
         }
 
-        // Find the target player
         Joueur targetPlayer = null;
         for (Joueur player : joueurs) {
             if (player.getX() == x && player.getY() == y && player != currentPlayer) {
@@ -328,7 +279,6 @@ public class GameController {
             return;
         }
 
-        // Show key selection dialog
         List<TypeCle> availableKeys = currentPlayer.getCles();
         if (availableKeys.isEmpty()) {
             view.echo("Vous n'avez pas de clés à donner.");
@@ -347,19 +297,17 @@ public class GameController {
         modeKeyExchange = false;
     }
 
+    // Gère les clics sur les tuiles pour déplacement ou actions spéciales
     private void handleTileClick(int x, int y) {
         if (gameOver) return;
 
         Joueur currentPlayer = joueurs.get(joueurActuelIndex);
-        Tuile currentTile = grille.getTuile(currentPlayer.getX(), currentPlayer.getY());
-        Tuile targetTile = grille.getTuile(x, y);
 
         if (modeKeyExchange) {
             handleKeyExchange(x, y);
             return;
         }
 
-        // Handle Pilote's flight ability
         if (playerController.isSpecialActionActive() && currentPlayer instanceof Pilote) {
             if (playerController.isPiloteFlightValid(x, y)) {
                 currentPlayer.deplacer(x, y);
@@ -371,8 +319,6 @@ public class GameController {
                 // Update UI
                 uiController.updatePlayerPositions();
                 uiController.updateView(joueurActuelIndex, actionsRestantes, modeAssechement);
-
-                // Check for artifact retrieval
                 gameStateController.verifierRecuperationArtefact(currentPlayer);
                 return;
             } else {
@@ -382,7 +328,6 @@ public class GameController {
         }
 
         if (modeAssechement) {
-            // Handle Ingenieur's special action (dry two tiles for one action)
             if (playerController.isSpecialActionActive() && currentPlayer instanceof Ingenieur) {
                 Ingenieur ingenieur = (Ingenieur) currentPlayer;
 
@@ -391,18 +336,14 @@ public class GameController {
                     view.echo("Tuile (" + x + ", " + y + ") asséchée.");
 
                     if (ingenieur.hasUsedSpecialActionThisTurn()) {
-                        // This is the second tile being dried
                         actionsRestantes--;
                         modeAssechement = false;
                         playerController.setSpecialActionActive(false);
                         ingenieur.setHasUsedSpecialActionThisTurn(false);
-                        view.echo("Ingénieur a asséché deux tuiles pour une action.");
                     } else {
-                        // This is the first tile being dried
                         ingenieur.setHasUsedSpecialActionThisTurn(true);
                         view.echo("Sélectionnez une deuxième tuile à assécher (même action).");
                     }
-
                     uiController.updateView(joueurActuelIndex, actionsRestantes, modeAssechement);
                 } else {
                     view.echo("Impossible d'assécher cette case.");
@@ -426,7 +367,6 @@ public class GameController {
 
                 // Update UI to show player in new position
                 uiController.updatePlayerPositions();
-
                 gameStateController.verifierRecuperationArtefact(currentPlayer);
                 uiController.updateView(joueurActuelIndex, actionsRestantes, modeAssechement);
             } else {
@@ -435,13 +375,13 @@ public class GameController {
         }
     }
 
+    // Passe au joueur suivant
     private void passerAuJoueurSuivant() {
         joueurActuelIndex = (joueurActuelIndex + 1) % joueurs.size();
         actionsRestantes = 3;
         modeAssechement = false;
         playerController.setSpecialActionActive(false);
 
-        // Reset any player-specific state
         Joueur nextJoueur = joueurs.get(joueurActuelIndex);
         if (nextJoueur instanceof Ingenieur || nextJoueur instanceof Pilote) {
             nextJoueur.setHasUsedSpecialActionThisTurn(false);
@@ -451,19 +391,18 @@ public class GameController {
         uiController.updateView(joueurActuelIndex, actionsRestantes, modeAssechement);
     }
 
+    // Marque le jeu comme terminé
     public void setGameOver(boolean gameOver) {
         this.gameOver = gameOver;
         if (gameOver) {
             disableGame();
-
-            // Show the game over buttons and hide the game buttons
             view.showGameOverButtons();
         }
-
         view.revalidate();
         view.repaint();
     }
 
+    // Désactive l'interface du jeu
     private void disableGame() {
         for (int i = 0; i < grille.getTaille(); i++) {
             for (int j = 0; j < grille.getTaille(); j++) {
@@ -477,12 +416,11 @@ public class GameController {
         view.getAssecherButton().setEnabled(false);
         view.getSpecialActionButton().setEnabled(false);
     }
-
+    // Accesseurs
     public boolean getGameOver() {
         return gameOver;
     }
 
-    // Getters needed by other classes
     public GameView getView() {
         return view;
     }
