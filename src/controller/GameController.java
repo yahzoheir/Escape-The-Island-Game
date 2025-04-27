@@ -28,7 +28,13 @@ public class GameController {
     private GameStateController gameStateController;
     private UIController uiController;
 
+    // Constructor for default game (all 4 classes)
     public GameController(int taille, MainView mainFrame) {
+        this(taille, mainFrame, 4, new int[]{0, 1, 2, 3}); // All 4 player types
+    }
+
+    // Constructor with player count and types
+    public GameController(int taille, MainView mainFrame, int playerCount, int[] playerTypes) {
         this.mainFrame = mainFrame;
         grille = new Grille(taille);
         joueurs = new ArrayList<>();
@@ -36,11 +42,11 @@ public class GameController {
         random = new Random();
         gameOver = false;
 
-        // Création de joueurs avec leurs types spécifiques
-        joueurs.add(new Explorateur(0, 0));
-        joueurs.add(new Ingenieur(0, taille - 1));
-        joueurs.add(new Pilote(taille - 1, 0));
-        joueurs.add(new Plongeur(taille - 1, taille - 1));
+        // Create players based on selection
+        createPlayers(playerCount, playerTypes, taille);
+
+        // Initialize the player panels in the view with only the selected players
+        view.initializePlayers(playerCount, playerTypes);
 
         joueurActuelIndex = 0;
         actionsRestantes = 3;
@@ -64,6 +70,57 @@ public class GameController {
 
         // Show the game in the main application frame
         mainFrame.showGame(view);
+    }
+
+    // Create players based on selection
+    private void createPlayers(int playerCount, int[] playerTypes, int taille) {
+        // Starting positions for players based on count
+        int[][] startingPositions;
+
+        if (playerCount == 2) {
+            startingPositions = new int[][]{
+                    {0, 0},                 // Top left
+                    {taille - 1, taille - 1} // Bottom right
+            };
+        } else if (playerCount == 3) {
+            startingPositions = new int[][]{
+                    {0, 0},                 // Top left
+                    {0, taille - 1},        // Top right
+                    {taille - 1, taille - 1} // Bottom right
+            };
+        } else { // 4 players
+            startingPositions = new int[][]{
+                    {0, 0},                 // Top left
+                    {0, taille - 1},        // Top right
+                    {taille - 1, 0},        // Bottom left
+                    {taille - 1, taille - 1} // Bottom right
+            };
+        }
+
+        // Create players with their chosen types
+        for (int i = 0; i < playerCount; i++) {
+            int playerType = playerTypes[i];
+            int x = startingPositions[i][0];
+            int y = startingPositions[i][1];
+
+            switch (playerType) {
+                case 0:
+                    joueurs.add(new Explorateur(x, y));
+                    break;
+                case 1:
+                    joueurs.add(new Ingenieur(x, y));
+                    break;
+                case 2:
+                    joueurs.add(new Pilote(x, y));
+                    break;
+                case 3:
+                    joueurs.add(new Plongeur(x, y));
+                    break;
+                default:
+                    // Fallback to explorer if invalid type
+                    joueurs.add(new Explorateur(x, y));
+            }
+        }
     }
 
     private void setupEventListeners() {
@@ -131,8 +188,9 @@ public class GameController {
         view.getReplayButton().addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
-                // Start a new game
-                new GameController(grille.getTaille(), mainFrame);
+                // Re-initialize the GameSetupController to reattach all listeners
+                mainFrame.resetGame();
+                mainFrame.showPlayerCountSelection();
             }
         });
 
@@ -141,6 +199,7 @@ public class GameController {
             @Override
             public void actionPerformed(ActionEvent e) {
                 // Show the menu view
+                mainFrame.resetGame();
                 mainFrame.showMenu();
             }
         });

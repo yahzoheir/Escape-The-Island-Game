@@ -123,19 +123,19 @@ public class GameView extends JPanel {
         playersPanel.setAlignmentX(Component.CENTER_ALIGNMENT);
 
 // Create player UI views for all players
-        for (int i = 0; i < 4; i++) {
-            String playerType;
-            switch (i) {
-                case 0: playerType = "Explorateur"; break;
-                case 1: playerType = "Ingenieur"; break;
-                case 2: playerType = "Pilote"; break;
-                case 3: playerType = "Plongeur"; break;
-                default: playerType = "Joueur " + (i+1);
-            }
-            PlayerUIView playerPanel = new PlayerUIView(playerType);
-            playerPanels.add(playerPanel);
-            playersPanel.add(playerPanel);
-        }
+//        for (int i = 0; i < 4; i++) {
+//            String playerType;
+//            switch (i) {
+//                case 0: playerType = "Explorateur"; break;
+//                case 1: playerType = "Ingenieur"; break;
+//                case 2: playerType = "Pilote"; break;
+//                case 3: playerType = "Plongeur"; break;
+//                default: playerType = "Joueur " + (i+1);
+//            }
+//            PlayerUIView playerPanel = new PlayerUIView(playerType);
+//            playerPanels.add(playerPanel);
+//            playersPanel.add(playerPanel);
+//        }
 
         // Add label and playersPanel into the container
         playersContainer.add(joueursLabel);
@@ -279,6 +279,37 @@ public class GameView extends JPanel {
         Image img = icon.getImage();
         Image resizedImage = img.getScaledInstance(width, height, Image.SCALE_SMOOTH);
         return new ImageIcon(resizedImage);
+    }
+
+    public void initializePlayers(int playerCount, int[] playerTypes) {
+        // Clear existing panels
+        playersPanel.removeAll();
+        playerPanels.clear();
+
+        // Update layout based on player count
+        if (playerCount <= 2) {
+            playersPanel.setLayout(new GridLayout(1, 2, 10, 10));
+        } else {
+            playersPanel.setLayout(new GridLayout(2, 2, 10, 10));
+        }
+
+        // Create player UI views for selected players only
+        for (int i = 0; i < playerCount; i++) {
+            String playerType;
+            switch (playerTypes[i]) {
+                case 0: playerType = "Explorateur"; break;
+                case 1: playerType = "Ingenieur"; break;
+                case 2: playerType = "Pilote"; break;
+                case 3: playerType = "Plongeur"; break;
+                default: playerType = "Joueur " + (i+1);
+            }
+            PlayerUIView playerPanel = new PlayerUIView(playerType);
+            playerPanels.add(playerPanel);
+            playersPanel.add(playerPanel);
+        }
+
+        playersPanel.revalidate();
+        playersPanel.repaint();
     }
 
     /**

@@ -1,7 +1,5 @@
 package view;
 
-import controller.GameController;
-
 import javax.imageio.ImageIO;
 import javax.swing.*;
 import java.awt.*;
@@ -86,13 +84,9 @@ public class MenuView extends JPanel {
         playButton.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
-                startNewGame();
+                // Show player count selection instead of directly starting a game
+                mainFrame.showPlayerCountSelection();
             }
         });
-    }
-
-    private void startNewGame() {
-        // Start a new game with grid size 6
-        GameController gameController = new GameController(6, this.mainFrame);
     }
 }

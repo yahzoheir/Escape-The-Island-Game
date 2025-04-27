@@ -1,10 +1,14 @@
-import javax.swing.JFrame;
+import controller.GameSetupController;
 import view.MainView;
+
+import javax.swing.*;
 
 public class Main {
     public static void main(String[] args) {
-        // Create and show the main application frame
-        MainView mainFrame = new MainView();
-        mainFrame.setVisible(true);
+        SwingUtilities.invokeLater(() -> {
+            MainView mainView = new MainView();
+            // Initialize the game setup controller
+            //mainView.reinitializeGameSetupController();
+        });
     }
 }

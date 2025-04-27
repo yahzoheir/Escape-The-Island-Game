@@ -1,17 +1,18 @@
 package view;
 
-import controller.GameController;
+import controller.GameSetupController;
+
 import javax.swing.*;
 import java.awt.*;
 
 public class MainView extends JFrame {
-    private MenuView menuView;
-    private GameView gameView;
     private CardLayout cardLayout;
     private JPanel mainPanel;
-
-    public static final String MENU_PANEL = "MENU";
-    public static final String GAME_PANEL = "GAME";
+    private MenuView menuView;
+    private PlayerCountView playerCountView;
+    private PlayerTypeView playerTypeView;
+    public static int WINDOW_WIDTH, WINDOW_HEIGHT;
+    private GameSetupController gameSetupController;
 
     public MainView() {
         setTitle("L'Île Interdite");
@@ -21,49 +22,103 @@ public class MainView extends JFrame {
         int gridSize = taille * GameView.TILE_SIZE;
         int margin = 20;
         int infoWidth = 350;
-        int windowWidth = gridSize + infoWidth + margin * 3;
-        int windowHeight = gridSize + margin * 4;
+        WINDOW_WIDTH = gridSize + infoWidth + margin * 3;
+        WINDOW_HEIGHT = gridSize + margin * 4;
 
-        setSize(windowWidth, windowHeight);
+        setSize(WINDOW_WIDTH, WINDOW_HEIGHT);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        setResizable(false);
         setLocationRelativeTo(null);
 
-        // Create the card layout and main panel
         cardLayout = new CardLayout();
         mainPanel = new JPanel(cardLayout);
 
-        // Create the menu view (now a JPanel)
+        // Initialize all views
         menuView = new MenuView(this);
-        mainPanel.add(menuView, MENU_PANEL);
+        playerCountView = new PlayerCountView();
+        playerTypeView = new PlayerTypeView();
 
-        // Add the main panel to the frame
+        // Add views to the card layout
+        mainPanel.add(menuView, "menu");
+        mainPanel.add(playerCountView, "playerCount");
+        mainPanel.add(playerTypeView, "playerType");
+
+        // Show menu by default
+        cardLayout.show(mainPanel, "menu");
+
         add(mainPanel);
+        setVisible(true);
 
-        // Show the menu first
-        cardLayout.show(mainPanel, MENU_PANEL);
-    }
-
-    public void showGame(GameView gameView) {
-        this.gameView = gameView;
-
-        // Remove any existing game panel first
-        try {
-            mainPanel.remove(mainPanel.getComponent(1));
-        } catch (IndexOutOfBoundsException e) {
-            // No game panel exists yet, which is fine
-        }
-
-        // Add the new game view and show it
-        mainPanel.add(gameView, GAME_PANEL);
-        cardLayout.show(mainPanel, GAME_PANEL);
-
-        // Make sure the UI is updated
-        mainPanel.revalidate();
-        mainPanel.repaint();
+        gameSetupController = new GameSetupController(this);
     }
 
     public void showMenu() {
-        cardLayout.show(mainPanel, MENU_PANEL);
+        playerCountView.reset();
+        playerTypeView.reset();
+//        playerCountView.resetListeners();
+//        playerTypeView.resetListeners();
+        cardLayout.show(mainPanel, "menu");
+    }
+
+    public void showPlayerCountSelection() {
+        playerCountView.reset();
+        //playerCountView.resetListeners();
+        cardLayout.show(mainPanel, "playerCount");
+    }
+
+    public void showPlayerTypeSelection(int totalPlayers) {
+        playerTypeView.setTotalPlayers(totalPlayers);
+        cardLayout.show(mainPanel, "playerType");
+    }
+
+    public void showGame(JPanel gameView) {
+        // Remove any previous game panel
+        try {
+            mainPanel.remove(mainPanel.getComponent(mainPanel.getComponentCount() - 1));
+        } catch (ArrayIndexOutOfBoundsException e) {
+            // No game panel yet, ignore
+        }
+
+        // Add the new game panel
+        mainPanel.add(gameView, "game");
+        cardLayout.show(mainPanel, "game");
+
+        // Force revalidation
+        revalidate();
+        repaint();
+    }
+
+    public PlayerCountView getPlayerCountView() {
+        return playerCountView;
+    }
+
+    public PlayerTypeView getPlayerTypeView() {
+        return playerTypeView;
+    }
+
+//    public void reinitializeGameSetupController() {
+//        playerCountView.resetListeners();
+//        playerTypeView.resetListeners();
+//        this.gameSetupController = new GameSetupController(this);
+//    }
+
+
+    public void resetGame() {
+        // Safely remove the current GameView if it exists
+        try {
+            mainPanel.removeAll();
+            playerCountView = new PlayerCountView();
+            playerTypeView = new PlayerTypeView();
+            mainPanel.add(menuView, "menu");
+            mainPanel.add(playerCountView, "playerCount");
+            mainPanel.add(playerTypeView, "playerType");
+
+            gameSetupController = new GameSetupController(this);
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+        cardLayout.show(mainPanel, "menu");
+        revalidate();
+        repaint();
     }
 }
