@@ -105,7 +105,7 @@ public class PlayerUIView extends JPanel {
         keysTitleLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
         keysPanel.add(keysTitleLabel);
 
-        JPanel iconsPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 5, 0));
+        JPanel iconsPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 2, 2));
         iconsPanel.setBackground(null);
 
         iconsPanel.add(new JLabel("Aucune"));
@@ -120,23 +120,23 @@ public class PlayerUIView extends JPanel {
 
     // Setter de l'affichage des clés
     public void setKeys(String[] keys) {
-
         JPanel iconsPanel = (JPanel) keysPanel.getComponent(1);
         iconsPanel.removeAll();
+        iconsPanel.setLayout(new FlowLayout(FlowLayout.LEFT, 2, 2)); // Reduced spacing
 
         if (keys.length == 0) {
             JLabel noKeysLabel = new JLabel("Aucune");
-            noKeysLabel.setPreferredSize(new Dimension(noKeysLabel.getPreferredSize().width, 96)); // same size as an icon
-            noKeysLabel.setHorizontalAlignment(JLabel.RIGHT);
+            noKeysLabel.setPreferredSize(new Dimension(60, 24)); // Smaller fixed height
+            noKeysLabel.setHorizontalAlignment(JLabel.LEFT);
             noKeysLabel.setVerticalAlignment(JLabel.CENTER);
             iconsPanel.add(noKeysLabel);
         } else {
             for (String keyInfo : keys) {
-                String keyType = keyInfo.split(" x")[0]; // Get the key type without the count
+                String keyType = keyInfo.split(" x")[0];
                 ImageIcon keyIcon = keyIcons.get(keyType);
                 if (keyIcon != null) {
-                    JPanel keyContainer = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
-                    keyContainer.setSize(keyContainer.getWidth(), 96);
+                    JPanel keyContainer = new JPanel();
+                    keyContainer.setLayout(new BoxLayout(keyContainer, BoxLayout.X_AXIS));
                     keyContainer.setBackground(null);
                     
                     JLabel keyLabel = new JLabel(keyIcon);
@@ -149,6 +149,8 @@ public class PlayerUIView extends JPanel {
                         JLabel countLabel = new JLabel("x" + count);
                         countLabel.setFont(new Font("Dialog", Font.PLAIN, 10));
                         countLabel.setForeground(Color.BLACK);
+                        // Add some padding between icon and count
+                        countLabel.setBorder(BorderFactory.createEmptyBorder(0, 1, 0, 3));
                         keyContainer.add(countLabel);
                     }
 
@@ -157,6 +159,9 @@ public class PlayerUIView extends JPanel {
             }
         }
 
+        // Set a fixed size for the icons panel to prevent resizing issues
+        iconsPanel.setPreferredSize(new Dimension(120, 28));
+        
         keysPanel.revalidate();
         keysPanel.repaint();
     }
