@@ -1,7 +1,5 @@
-import controller.GameSetupController;
-import view.MainView;
-
 import javax.swing.*;
+import view.MainView;
 
 public class Main {
     public static void main(String[] args) {
