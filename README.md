@@ -1,90 +1,93 @@
-# L'Île Interdite
+# Forbidden Island
 
-## Téléchargement de l'application
+A digital adaptation of the cooperative board game *Forbidden Island* by Matt Leacock, built in Java with Swing. 2–4 players must work together to collect four elemental artifacts before the island sinks beneath the waves.
 
-Vous pouvez télécharger la dernière version de l'application en cliquant sur le lien ci-dessous :
-
-[Télécharger l'application](https://gitlab.dsi.universite-paris-saclay.fr/-/project/45857/uploads/212c3d7c7e17bf6121eaca5aa48f81ab/ForbiddenIsland.jar)
-
-## Description
-L'Île Interdite est une adaptation numérique du jeu de plateau coopératif du même nom. Dans cette version, les joueurs doivent collaborer pour récupérer quatre artefacts avant que l'île ne soit complètement submergée. Le jeu combine stratégie, coopération et gestion des ressources dans un environnement dynamique où chaque décision compte.
-
-<div style="display: flex; flex-wrap: wrap; gap: 1px; width: 100%;">
-  <img src="affichage_1.png" alt="Interface du jeu 1" style="width: 45%; height: auto;"/>
-  <img src="affichage_2.png" alt="Interface du jeu 2" style="width: 45%; height: auto;"/>
-  <img src="affichage_3.png" alt="Interface du jeu 3" style="width: 45%; height: auto;"/>
-  <img src="affichage_4.png" alt="Interface du jeu 4" style="width: 45%; height: auto;"/>
+<div style="display: flex; flex-wrap: wrap; gap: 4px;">
+  <img src="docs/affichage_1.png" alt="Gameplay screenshot 1" style="width: 45%;"/>
+  <img src="docs/affichage_2.png" alt="Gameplay screenshot 2" style="width: 45%;"/>
+  <img src="docs/affichage_3.png" alt="Gameplay screenshot 3" style="width: 45%;"/>
+  <img src="docs/affichage_4.png" alt="Gameplay screenshot 4" style="width: 45%;"/>
 </div>
 
-## Fonctionnalités Principales
-- **Mouvement des joueurs** : Déplacement sur l'île avec des capacités spéciales selon le type de joueur
-- **Actions Spéciales** : Chaque joueur dispose d'actions spéciales passives ou actives qu'il peut déclencher à chaque tour
-- **Gestion de l'eau** : Assèchement des zones inondées pour maintenir l'île accessible
-- **Collecte d'artefacts** : Récupération des artefacts nécessitant 4 clés du même élément
-- **Échange de clés** : Transfert de clés entre joueurs présents sur la même case
-- **Gestion du niveau d'eau** : Augmentation progressive du niveau d'eau menaçant l'île
+## Features
 
-## Prérequis
-- Java 17 ou supérieur
-- Un IDE Java (recommandé : IntelliJ IDEA)
+- **4 unique player roles** — Explorer, Engineer, Pilot, Diver, each with a distinct special ability
+- **Tile flooding system** — tiles cycle through Normal → Flooded → Submerged states
+- **Artifact collection** — gather 4 matching elemental keys to claim each artifact
+- **Key exchange** — pass keys between players sharing the same tile
+- **Animated GUI** — per-character idle animations and state-based tile visuals
+- **Configurable game setup** — choose 2 to 4 players and assign roles before each game
 
-## Installation et Lancement
-1. Clonez le dépôt :
+## Tech Stack
+
+| Layer | Technology |
+|---|---|
+| Language | Java 17+ |
+| GUI | Java Swing |
+| Architecture | MVC |
+| Testing | JUnit 5 (Jupiter) |
+| Build | IntelliJ IDEA |
+
+## Prerequisites
+
+- Java 17 or higher ([download](https://adoptium.net/))
+- Any Java IDE (IntelliJ IDEA recommended) or the command line
+
+## Installation & Running
+
 ```bash
-git clone [https://gitlab.dsi.universite-paris-saclay.fr/louis.villieres/forbidden-island]
+git clone https://github.com/<your-username>/forbidden-island.git
+cd forbidden-island
 ```
 
-2. Ouvrez le projet dans votre IDE Java
+**From IntelliJ IDEA:**
+1. Open the project folder
+2. Mark `src/` as Sources Root and `test/` as Test Sources Root
+3. Run `src/Main.java`
 
-3. Compilez et exécutez le fichier `Main.java` situé dans le dossier `src`
+**From the command line:**
+```bash
+# Compile
+javac -d out $(find src -name "*.java")
 
-## Architecture du Projet
-Le projet suit une architecture MVC (Modèle-Vue-Contrôleur) :
+# Run
+java -cp out Main
+```
 
-- **Modèle** (`src/model/`) :
-  - `Joueur.java` : Gestion des joueurs et de leurs attributs
-  - `Explorateur.java`, `Ingenieur.java`, `Pilote.java`, `Plongeur.java` :  Gestion des types de joueur
-  - `Tuile.java` : Représentation des cases de l'île
-  - `TypeCle.java` et `TypeArtefact.java` : Énumérations des types de clés et d'artefacts
+## How to Play
 
-- **Vue** (`src/view/`) :
-  - Interface graphique avec Swing
-  - Affichage de la grille de jeu
-  - Panneaux d'information des joueurs
-  - Menus et dialogues
+1. Each player takes up to **3 actions** per turn: move, dry a tile, give a key, or use a special ability
+2. Collect **4 keys of the same element** (Air, Water, Fire, Earth) on the matching artifact tile to claim it
+3. Win by collecting all 4 artifacts and getting every player to the **Helicopter tile**
+4. Lose if the Helicopter tile or an unclaimed artifact tile sinks, or if a player is stranded
 
-- **Contrôleur** (`src/controller/`) :
-  - `GameController.java` : Gestion du déroulement du jeu
-  - `GameStateController.java` : Vérification des conditions de victoire/défaite
-  - `UIController.java` : Liaison entre l'interface et la logique
+## Project Structure
 
-## Diagramme de classes
-![Diagramme de classes](./diagramme_classes.jpg)
+```
+src/
+├── Main.java
+├── controller/     # Game flow, player actions, UI sync, state checks
+├── model/          # Joueur, Tuile, Grille, enums
+├── view/           # Swing panels: grid, tiles, player info, menus
+├── resources/      # Images and player animations
+└── META-INF/
+test/
+├── controller/     # PlayerController and TileInitializer tests
+└── model/          # Joueur, Tuile, Grille tests
+docs/               # Screenshots and class diagram
+```
 
+## Class Diagram
 
-## Règles du Jeu
-1. **Tour d'un joueur** :
-   - 3 actions disponibles
-   - Actions possibles : se déplacer, assécher, donner une clé
-   - Capacités spéciales selon le type de joueur
+![Class diagram](docs/diagramme_classes.jpg)
 
-2. **Collecte d'artefacts** :
-   - Nécessite 4 clés du même élément
-   - Les clés sont consommées lors de la collecte
-   - Les artefacts peuvent être échangés entre joueurs
+## Known Issues / Future Plans
 
-3. **Gestion de l'eau** :
-   - Les cases peuvent être normales, inondées ou submergées
-   - Les cases submergées sont inaccessibles
-   - Le niveau d'eau augmente progressivement
+- No flood card deck or random flooding events yet (tiles are manually managed)
+- No save/load functionality
+- Single-machine multiplayer only (hot-seat)
 
-4. **Victoire** :
-   - Tous les joueurs doivent atteindre la case hélicoptère
-   - Les 4 artefacts doivent être collectés
-   - L'île ne doit pas être complètement submergée
+## Credits
 
-## Crédits
-- Développé par Yahia Zoheir et Louis Villieres
-- Basé sur le jeu de plateau "L'Île Interdite" de Matt Leacock
-
-
+Developed by **Yahia Zoheir** and **Louis Villieres**
+Based on *Forbidden Island* by Matt Leacock
